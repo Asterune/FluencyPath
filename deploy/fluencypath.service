@@ -1,0 +1,17 @@
+[Unit]
+Description=FluencyPulse (FluencyPath) - AI English Speaking Coach
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/fluencypath
+EnvironmentFile=/opt/fluencypath/.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node node_modules/.bin/tsx server.ts
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

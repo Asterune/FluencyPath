@@ -13,8 +13,10 @@ export interface AIProviderStatus {
 }
 
 const DEFAULT_OPENCODE_BASE_URL = 'https://opencode.ai/zen/go/v1';
-const DEFAULT_OPENCODE_MODEL = 'glm-5';
+const DEFAULT_OPENCODE_MODEL = 'deepseek-v4.1-flash';
 const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
+const OPENCODE_SESSION_ID = `ses_fluency_${Date.now().toString(36)}`;
+const OPENCODE_APP_NAME = 'fluencypath/1.0';
 
 const ALLOWED_OPENCODE_HOSTS = new Set([
   'opencode.ai',
@@ -142,7 +144,8 @@ async function callOpenCodeGo(
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 45_000);
+  // JSON coaching/report responses can take longer than a plain chat turn.
+  const timeout = setTimeout(() => controller.abort(), 90_000);
 
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
@@ -150,6 +153,9 @@ async function callOpenCodeGo(
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey}`,
+        'User-Agent': OPENCODE_APP_NAME,
+        // OpenCode Go requires a stable session id for prompt-cache routing.
+        'x-opencode-session': OPENCODE_SESSION_ID,
       },
       body: JSON.stringify(payload),
       signal: controller.signal,
