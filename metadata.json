@@ -1,0 +1,6 @@
+{
+  "name": "FluencyPulse",
+  "description": "沉浸式 AI 英语口语对话学习 PWA 应用，支持首次水平定级、按难度自适应对话、每日打分报告与个性化单词复习，支持接入 OpenCode Go 大模型。",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
