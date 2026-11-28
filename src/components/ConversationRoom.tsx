@@ -1,6 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  ArrowLeft,
   BookOpen,
   CheckCircle2,
   ChevronDown,
@@ -459,16 +458,6 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                 className="w-full h-full object-cover opacity-85"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/40 to-transparent" />
-              <div className="absolute top-4 left-4">
-                <button
-                  type="button"
-                  onClick={onExit}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-slate-950/70 backdrop-blur-sm px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-950 transition-colors"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  <span>返回场景</span>
-                </button>
-              </div>
               <div className="absolute bottom-5 left-5 right-5">
                 <p className="text-xs text-slate-300">通话对象</p>
                 <p className="mt-1 text-xl font-bold text-white">{partnerName}</p>
@@ -478,14 +467,18 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
 
             <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
               <div>
-                <div className="flex items-center gap-2 text-xs text-slate-400">
-                  <span>{CATEGORY_META[scenario.category].label}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-mono-num text-blue-300">
-                    CEFR {level}（{levelMeta.labelZh}）
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-400">
+                  <span className="whitespace-nowrap">{CATEGORY_META[scenario.category].label}</span>
+                  <span className="whitespace-nowrap">
+                    <span aria-hidden="true" className="mr-1.5">·</span>
+                    <span className="font-mono-num text-blue-300">
+                      CEFR {level}（{levelMeta.labelZh}）
+                    </span>
                   </span>
-                  <span aria-hidden="true">·</span>
-                  <span>你扮演：{scenario.role}</span>
+                  <span className="whitespace-nowrap">
+                    <span aria-hidden="true" className="mr-1.5">·</span>
+                    你扮演：{scenario.role}
+                  </span>
                 </div>
 
                 <h1 className="mt-2.5 text-2xl font-bold text-white tracking-tight headline-balance">

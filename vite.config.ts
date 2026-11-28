@@ -54,6 +54,8 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
+          // iOS 开屏图只在启动瞬间由系统读取，没必要进 precache（会多出近 1MB）
+          globIgnores: ['splash/**'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [

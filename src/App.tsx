@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {
+  ArrowLeft,
   BookOpen,
   Compass,
   FileBarChart2,
@@ -11,6 +12,16 @@ import {PlacementAssessment} from './components/PlacementAssessment';
 import {PracticeHub} from './components/PracticeHub';
 import {ReportsView} from './components/ReportsView';
 import {VocabularyView} from './components/VocabularyView';
+import {
+  goBack,
+  navigate,
+  replaceSilently,
+  roomPath,
+  switchTab,
+  tabPath,
+  useAppRoute,
+} from './lib/navigation';
+import {findScenario, rememberScenario} from './lib/scenarioRegistry';
 import {
   computeUpdatedStreak,
   getTodayKey,
@@ -48,13 +59,25 @@ const NAV_ITEMS: Array<{
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('practice');
+  // 路由取代原来的 activeTab / activeScenario 两个本地状态：
+  // 一级 tab 与场景对话都落到真实地址上，iOS 侧滑返回才有历史可回。
+  const route = useAppRoute();
+  const activeTab = route.name === 'tab' ? route.tab : null;
+  const scenario = route.name === 'room' ? findScenario(route.scenarioId) : undefined;
+
   const [profile, setProfile] = useState<UserProfile>(() => loadProfile());
   const [reports, setReports] = useState<DailySessionReport[]>(() => loadReports());
   const [vocabCards, setVocabCards] = useState<VocabCard[]>(() => loadVocab());
   const [selectedCategory, setSelectedCategory] = useState<'all' | ScenarioCategory>('all');
-  const [activeScenario, setActiveScenario] = useState<Scenario | null>(null);
   const [aiStatus, setAiStatus] = useState<AIStatus | null>(null);
+
+  // 场景 id 失效（自定义场景换了设备 / 手输地址）时退回首页，
+  // 否则会停在一张空白页上，返回键也没得按。
+  useEffect(() => {
+    if (route.name === 'room' && !scenario) {
+      replaceSilently(tabPath('practice'));
+    }
+  }, [route, scenario]);
 
   useEffect(() => {
     saveProfile(profile);
@@ -164,35 +187,72 @@ export default function App() {
   };
 
   const handleSelectNav = (tab: ActiveTab) => {
-    setActiveScenario(null);
-    setActiveTab(tab);
+    switchTab(tab);
   };
 
   const handleSelectLevel = (level: CEFRLevel) => {
     updateProfile({currentLevel: level});
   };
 
+  // 进入二级页：先登记场景（自定义主题是运行时对象），再 push 一条历史
+  const handleStartScenario = (sc: Scenario) => {
+    rememberScenario(sc);
+    navigate(roomPath(sc.id));
+  };
+
+  const handleExitScenario = () => {
+    goBack(tabPath('practice'));
+  };
+
+  const handleViewReports = () => {
+    // 用 replace：返回时应该回到进入场景前的 tab，而不是又一个场景页
+    navigate(tabPath('reports'), {direction: 'pop', replace: true});
+  };
+
+  const showRoom = route.name === 'room' && !!scenario;
+  // 场景 id 失效时上面会立刻纠错回首页，这一帧先把一级页渲染出来，避免闪空白
+  const currentTab = activeTab ?? 'practice';
+
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-slate-900">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 h-[56px] sm:h-[64px] bg-white/90 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-8">
-          {/* Zone 1: Single text element Brand Wordmark */}
-          <button
-            type="button"
-            onClick={() => handleSelectNav('practice')}
-            className="font-display text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0 hover:text-[#1D4ED8] transition-colors"
-          >
-            FluencyPulse
-          </button>
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
+          {/* Zone 1: 二级页显示「返回 + 标题」，一级页显示品牌字标 */}
+          {showRoom ? (
+            <div className="flex items-center gap-1.5 min-w-0 -ml-1.5">
+              <button
+                type="button"
+                onClick={handleExitScenario}
+                aria-label="返回上一页"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition-colors"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <span className="text-sm font-semibold text-slate-900 truncate max-w-[52vw] sm:max-w-xs">
+                {scenario.title}
+              </span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleSelectNav('practice')}
+              className="font-display text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0 hover:text-[#1D4ED8] transition-colors"
+            >
+              FluencyPulse
+            </button>
+          )}
 
           {/* Zone 2: 4 clean single-line navigation links */}
           <nav
             aria-label="主导航"
-            className="hidden md:flex items-center gap-7 text-sm font-medium"
+            className={`hidden md:flex items-center gap-7 text-sm font-medium ${
+              showRoom ? 'md:hidden' : ''
+            }`}
           >
             {NAV_ITEMS.map(({id, label}) => {
-              const isActive = activeTab === id && !activeScenario;
+              const isActive = activeTab === id;
               return (
                 <button
                   key={id}
@@ -219,25 +279,23 @@ export default function App() {
 
       {/* Main Content Canvas */}
       <main
+        data-view-shell
         className={`flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 ${
-          activeScenario ? 'py-4 sm:py-6 pb-6' : 'py-6 sm:py-8 pb-24 md:pb-12'
+          showRoom ? 'py-4 sm:py-6 pb-6' : 'py-6 sm:py-8 pb-24 md:pb-12'
         }`}
       >
-        {activeScenario ? (
+        {showRoom ? (
           <ConversationRoom
-            scenario={activeScenario}
+            scenario={scenario}
             level={profile.currentLevel}
             profile={profile}
             onUpdateProfile={updateProfile}
-            onExit={() => setActiveScenario(null)}
+            onExit={handleExitScenario}
             onSaveVocabDrafts={handleSaveVocabDrafts}
             onSessionComplete={handleSessionComplete}
-            onViewReports={() => {
-              setActiveScenario(null);
-              setActiveTab('reports');
-            }}
+            onViewReports={handleViewReports}
           />
-        ) : activeTab === 'practice' ? (
+        ) : currentTab === 'practice' ? (
           <PracticeHub
             profile={profile}
             reports={reports}
@@ -245,24 +303,24 @@ export default function App() {
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
             onSelectLevel={handleSelectLevel}
-            onStartScenario={(sc) => setActiveScenario(sc)}
-            onGoAssessment={() => setActiveTab('assessment')}
-            onGoVocabulary={() => setActiveTab('vocabulary')}
+            onStartScenario={handleStartScenario}
+            onGoAssessment={() => handleSelectNav('assessment')}
+            onGoVocabulary={() => handleSelectNav('vocabulary')}
           />
-        ) : activeTab === 'assessment' ? (
+        ) : currentTab === 'assessment' ? (
           <PlacementAssessment
             profile={profile}
             onComplete={handlePlacementComplete}
             onStartPractice={(cat) => {
               setSelectedCategory(cat);
-              setActiveTab('practice');
+              handleSelectNav('practice');
             }}
           />
-        ) : activeTab === 'reports' ? (
+        ) : currentTab === 'reports' ? (
           <ReportsView
             profile={profile}
             reports={reports}
-            onStartPractice={() => setActiveTab('practice')}
+            onStartPractice={() => handleSelectNav('practice')}
           />
         ) : (
           <VocabularyView
@@ -287,7 +345,7 @@ export default function App() {
       </footer>
 
       {/* Mobile Fixed Bottom Tab Bar (Hidden during active voice call so call dock owns thumb zone) */}
-      {!activeScenario && (
+      {!showRoom && (
         <nav
           aria-label="移动端底部导航"
           className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"

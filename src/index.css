@@ -38,3 +38,95 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------- iOS 风格页面转场 ----------------
+ * 用 View Transitions API 把整屏（顶栏、底部导航、内容）当成快照做视差滑动：
+ *  - push：进入二级页面 → 新页面从右侧滑入，上一页视差左移 28%
+ *  - pop ：返回上一级   → 当前页滑出右侧，上一页从左侧视差进入
+ * 方向由 <html data-nav="push|pop"> 决定（见 src/lib/navigation.ts）。
+ * 不支持 View Transitions 的浏览器由 JS 兜底做轻微位移淡入。
+ */
+:root {
+  --nav-dur: 340ms;
+  --nav-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --nav-parallax: 28%;
+}
+
+html[data-nav='push']::view-transition-old(root) {
+  animation: nav-push-out var(--nav-dur) var(--nav-ease) both;
+}
+
+html[data-nav='push']::view-transition-new(root) {
+  animation: nav-push-in var(--nav-dur) var(--nav-ease) both;
+}
+
+html[data-nav='pop']::view-transition-old(root) {
+  animation: nav-pop-out var(--nav-dur) var(--nav-ease) both;
+}
+
+html[data-nav='pop']::view-transition-new(root) {
+  animation: nav-pop-in var(--nav-dur) var(--nav-ease) both;
+}
+
+/* 横向滑动时两张快照直接叠放，不要浏览器默认的交叉淡化（会发白） */
+html[data-nav='push']::view-transition-old(root),
+html[data-nav='push']::view-transition-new(root),
+html[data-nav='pop']::view-transition-old(root),
+html[data-nav='pop']::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+@keyframes nav-push-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--nav-parallax))); }
+}
+
+@keyframes nav-push-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes nav-pop-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes nav-pop-in {
+  from { transform: translateX(calc(-1 * var(--nav-parallax))); }
+  to { transform: translateX(0); }
+}
+
+/* 宽屏（桌面工作台）不做整屏横滑，改成轻微淡化 */
+@media (min-width: 1024px) {
+  html[data-nav='push']::view-transition-old(root),
+  html[data-nav='pop']::view-transition-old(root) {
+    animation: nav-fade-out 140ms ease both;
+  }
+
+  html[data-nav='push']::view-transition-new(root),
+  html[data-nav='pop']::view-transition-new(root) {
+    animation: nav-fade-in 200ms ease both;
+  }
+}
+
+@keyframes nav-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes nav-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nav-dur: 1ms;
+  }
+}
+
+/* PWA 独立窗口里禁止整页橡皮筋下拉刷新，避免误触重新加载 */
+html,
+body {
+  overscroll-behavior-y: none;
+}
