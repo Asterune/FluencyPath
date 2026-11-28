@@ -218,7 +218,11 @@ export default function App() {
       </header>
 
       {/* Main Content Canvas */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-24 md:pb-12">
+      <main
+        className={`flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 ${
+          activeScenario ? 'py-4 sm:py-6 pb-6' : 'py-6 sm:py-8 pb-24 md:pb-12'
+        }`}
+      >
         {activeScenario ? (
           <ConversationRoom
             scenario={activeScenario}
@@ -282,32 +286,34 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile Fixed Bottom Tab Bar (Thumb-Zone Ergonomics, <= 15% Sticky Cap) */}
-      <nav
-        aria-label="移动端底部导航"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
-      >
-        <div className="grid grid-cols-4 items-center h-16">
-          {NAV_ITEMS.map(({id, label, Icon}) => {
-            const isActive = activeTab === id && !activeScenario;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleSelectNav(id)}
-                className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors ${
-                  isActive ? 'text-[#1D4ED8]' : 'text-slate-500'
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                <span className="text-[11px] font-medium tracking-tight whitespace-nowrap">
-                  {label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* Mobile Fixed Bottom Tab Bar (Hidden during active voice call so call dock owns thumb zone) */}
+      {!activeScenario && (
+        <nav
+          aria-label="移动端底部导航"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
+        >
+          <div className="grid grid-cols-4 items-center h-16">
+            {NAV_ITEMS.map(({id, label, Icon}) => {
+              const isActive = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSelectNav(id)}
+                  className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors ${
+                    isActive ? 'text-[#1D4ED8]' : 'text-slate-500'
+                  }`}
+                >
+                  <Icon className="w-5 h-5" />
+                  <span className="text-[11px] font-medium tracking-tight whitespace-nowrap">
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       <OfflineIndicator />
     </div>

@@ -1,16 +1,19 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   ArrowRight,
   CheckCircle2,
+  Keyboard,
   Loader2,
   Mic,
   MicOff,
+  Phone,
+  PhoneOff,
   RotateCcw,
   Send,
   Volume2,
 } from 'lucide-react';
-import {CATEGORY_META, CEFR_LEVELS} from '../data/scenarios';
-import {useSpeech} from '../hooks/useSpeech';
+import {CATEGORY_META, CEFR_LEVELS, HERO_IMAGE} from '../data/scenarios';
+import {useVoiceCall} from '../hooks/useVoiceCall';
 import type {
   CEFRLevel,
   PlacementResult,
@@ -45,153 +48,200 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
   );
   const [messages, setMessages] = useState<AssessmentMessage[]>([]);
   const [inputText, setInputText] = useState('');
+  const [showKeyboard, setShowKeyboard] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [latestResult, setLatestResult] = useState<PlacementResult | null>(
     profile.placementResult
   );
 
-  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef(stage);
+  stageRef.current = stage;
 
   const {
     sttSupported,
     isListening,
+    isSpeaking,
     interimTranscript,
     sttError,
+    audioLevels,
     speak,
     stopSpeaking,
     startListening,
     stopListening,
+    playConnectTone,
+    playEndCallTone,
+    cleanup,
     clearSttError,
-  } = useSpeech(profile.speechAccent, profile.speechRate);
+  } = useVoiceCall(profile.speechAccent, profile.speechRate);
 
   const userTurns = messages.filter((m) => m.role === 'user').length;
+  const sendReplyRef = useRef<(text: string) => Promise<void>>(async () => {});
+
+  const listenNext = useCallback(() => {
+    if (stageRef.current !== 'active' || !sttSupported) return;
+    startListening((transcript) => {
+      void sendReplyRef.current(transcript);
+    });
+  }, [startListening, sttSupported]);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages, isLoading]);
+    return () => cleanup();
+  }, [cleanup]);
 
-  const callPlacementAPI = async (
-    history: Array<{role: 'user' | 'assistant'; content: string}>,
-    finalize = false
-  ) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/ai/placement', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({history, finalize}),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data?.error || '定级对话服务暂时不可用，请稍后重试。');
-      }
+  const callPlacementAPI = useCallback(
+    async (
+      history: Array<{role: 'user' | 'assistant'; content: string}>,
+      finalize = false
+    ) => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const res = await fetch('/api/ai/placement', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({history, finalize}),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error || '定级语音通话服务暂时不可用，请重试。');
+        }
 
-      const aiMsg: AssessmentMessage = {
-        id: `a-${Date.now()}`,
-        role: 'assistant',
-        content: String(data.reply || ''),
-        translationZh: data.translationZh ? String(data.translationZh) : undefined,
-        suggestedReplies: Array.isArray(data.suggestedReplies)
-          ? data.suggestedReplies.map(String)
-          : undefined,
-      };
-      setMessages((prev) => [...prev, aiMsg]);
-
-      if (profile.autoSpeak && aiMsg.content) {
-        speak(aiMsg.content);
-      }
-
-      if (data.done && data.assessment) {
-        const raw = data.assessment;
-        const validLevels: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
-        const level: CEFRLevel = validLevels.includes(raw.level) ? raw.level : 'B1';
-        const validCats: ScenarioCategory[] = ['daily', 'workplace', 'travel'];
-        const recommendedCategory: ScenarioCategory = validCats.includes(
-          raw.recommendedCategory
-        )
-          ? raw.recommendedCategory
-          : 'daily';
-
-        const result: PlacementResult = {
-          assessedAt: new Date().toISOString(),
-          level,
-          overallScore: Math.max(20, Math.min(100, Number(raw.overallScore) || 70)),
-          scores: {
-            fluency: Math.max(20, Math.min(100, Number(raw.scores?.fluency) || 70)),
-            vocabulary: Math.max(20, Math.min(100, Number(raw.scores?.vocabulary) || 68)),
-            grammar: Math.max(20, Math.min(100, Number(raw.scores?.grammar) || 70)),
-            expression: Math.max(20, Math.min(100, Number(raw.scores?.expression) || 72)),
-          },
-          diagnosisZh: String(
-            raw.diagnosisZh || '整体沟通意图明确，建议从高频生活与职场短对话开始稳步提升表达地道度。'
-          ),
-          strengthsZh: Array.isArray(raw.strengthsZh)
-            ? raw.strengthsZh.map(String).slice(0, 3)
-            : ['敢于主动表达完整想法'],
-          focusAreasZh: Array.isArray(raw.focusAreasZh)
-            ? raw.focusAreasZh.map(String).slice(0, 3)
-            : ['加强时态一致性与高频短语积累'],
-          recommendedCategory,
+        const aiMsg: AssessmentMessage = {
+          id: `a-${Date.now()}`,
+          role: 'assistant',
+          content: String(data.reply || ''),
+          translationZh: data.translationZh ? String(data.translationZh) : undefined,
+          suggestedReplies: Array.isArray(data.suggestedReplies)
+            ? data.suggestedReplies.map(String)
+            : undefined,
         };
+        setMessages((prev) => [...prev, aiMsg]);
+        setIsLoading(false);
 
-        const starterVocab: VocabItemDraft[] = Array.isArray(data.starterVocab)
-          ? data.starterVocab
-          : [];
+        if (data.done && data.assessment) {
+          const raw = data.assessment;
+          const validLevels: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+          const level: CEFRLevel = validLevels.includes(raw.level) ? raw.level : 'B1';
+          const validCats: ScenarioCategory[] = ['daily', 'workplace', 'travel'];
+          const recommendedCategory: ScenarioCategory = validCats.includes(
+            raw.recommendedCategory
+          )
+            ? raw.recommendedCategory
+            : 'daily';
 
-        setLatestResult(result);
-        onComplete(result, starterVocab);
-        setTimeout(() => setStage('result'), 900);
+          const result: PlacementResult = {
+            assessedAt: new Date().toISOString(),
+            level,
+            overallScore: Math.max(20, Math.min(100, Number(raw.overallScore) || 70)),
+            scores: {
+              fluency: Math.max(20, Math.min(100, Number(raw.scores?.fluency) || 70)),
+              vocabulary: Math.max(
+                20,
+                Math.min(100, Number(raw.scores?.vocabulary) || 68)
+              ),
+              grammar: Math.max(20, Math.min(100, Number(raw.scores?.grammar) || 70)),
+              expression: Math.max(
+                20,
+                Math.min(100, Number(raw.scores?.expression) || 72)
+              ),
+            },
+            diagnosisZh: String(
+              raw.diagnosisZh ||
+                '整体沟通意图明确，建议从高频生活与职场短通话开始稳步提升表达地道度。'
+            ),
+            strengthsZh: Array.isArray(raw.strengthsZh)
+              ? raw.strengthsZh.map(String).slice(0, 3)
+              : ['敢于主动开口表达完整想法'],
+            focusAreasZh: Array.isArray(raw.focusAreasZh)
+              ? raw.focusAreasZh.map(String).slice(0, 3)
+              : ['加强时态一致性与高频短语积累'],
+            recommendedCategory,
+          };
+
+          const starterVocab: VocabItemDraft[] = Array.isArray(data.starterVocab)
+            ? data.starterVocab
+            : [];
+
+          setLatestResult(result);
+          onComplete(result, starterVocab);
+          playEndCallTone();
+
+          if (aiMsg.content) {
+            speak(aiMsg.content, () => setStage('result'));
+          } else {
+            setStage('result');
+          }
+          return;
+        }
+
+        if (aiMsg.content) {
+          speak(aiMsg.content, () => {
+            if (stageRef.current === 'active' && sttSupported) {
+              window.setTimeout(() => listenNext(), 260);
+            }
+          });
+        }
+      } catch (err) {
+        setIsLoading(false);
+        setError(err instanceof Error ? err.message : '网络连接异常，请重试。');
       }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '网络连接异常，请重试。');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    },
+    [listenNext, onComplete, playEndCallTone, speak, sttSupported]
+  );
+
+  const sendReply = useCallback(
+    async (text: string) => {
+      const cleaned = text.trim();
+      if (!cleaned || isLoading) return;
+
+      stopSpeaking();
+      stopListening(false);
+      clearSttError();
+
+      const userMsg: AssessmentMessage = {
+        id: `u-${Date.now()}`,
+        role: 'user',
+        content: cleaned,
+      };
+
+      const nextMessages = [...messages, userMsg];
+      setMessages(nextMessages);
+      setInputText('');
+
+      const historyPayload = nextMessages.map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+      const nextUserCount = nextMessages.filter((m) => m.role === 'user').length;
+      await callPlacementAPI(historyPayload, nextUserCount >= TOTAL_TURNS);
+    },
+    [callPlacementAPI, clearSttError, isLoading, messages, stopListening, stopSpeaking]
+  );
+
+  sendReplyRef.current = sendReply;
 
   const beginAssessment = async () => {
-    stopSpeaking();
+    cleanup();
     setMessages([]);
     setStage('active');
+    stageRef.current = 'active';
+    playConnectTone();
     await callPlacementAPI([], false);
   };
 
-  const sendReply = async (text: string) => {
-    const cleaned = text.trim();
-    if (!cleaned || isLoading) return;
-
-    stopSpeaking();
+  const handleMicPress = () => {
     clearSttError();
-    const userMsg: AssessmentMessage = {
-      id: `u-${Date.now()}`,
-      role: 'user',
-      content: cleaned,
-    };
-
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
-    setInputText('');
-
-    const historyPayload = nextMessages.map((m) => ({
-      role: m.role,
-      content: m.content,
-    }));
-    const nextUserCount = nextMessages.filter((m) => m.role === 'user').length;
-    await callPlacementAPI(historyPayload, nextUserCount >= TOTAL_TURNS);
-  };
-
-  const handleVoiceToggle = () => {
-    if (isListening) {
-      stopListening();
-    } else {
-      startListening((transcript) => {
-        setInputText((prev) => (prev ? `${prev} ${transcript}` : transcript));
-      });
+    if (isSpeaking) {
+      stopSpeaking();
+      listenNext();
+      return;
     }
+    if (isListening) {
+      stopListening(Boolean(interimTranscript.trim()));
+      return;
+    }
+    listenNext();
   };
 
   if (stage === 'intro') {
@@ -199,32 +249,38 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
       <div className="max-w-4xl mx-auto">
         <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-10">
           <p className="text-xs font-medium text-[#1D4ED8] tracking-wide">
-            CEFR 口语能力定级 · 约 3 分钟
+            CEFR 语音通话定级 · 约 3 分钟
           </p>
           <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight headline-balance">
-            通过 4 轮自然对话，精准定位你的当前英语口语等级
+            接通 AI 考官 Claire 的 4 轮语音通话，精准定位你的口语等级
           </h1>
           <p className="mt-3 text-base text-slate-600 leading-relaxed max-w-2xl">
-            无需枯燥的选择题。AI 考官 Claire 会用轻松的日常与职场话题与你展开 4 轮真实问答，实时根据你的回答调整深度，并从流利度、词汇、语法、地道表达四个维度为你生成专属起始级别（A1–C1）。
+            像真实英语通话一样自然对话。Claire 会提出 4 个由浅入深的问题，全程自动语音互动并实时自适应难度，通话结束立即出具 CEFR 级别（A1–C1）与四维诊断。
           </p>
 
           <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-slate-100 pt-8">
             <div>
-              <p className="font-mono-num text-sm font-semibold text-slate-900">01. 动态难度探测</p>
+              <p className="font-mono-num text-sm font-semibold text-slate-900">
+                01. 免提连续语音互动
+              </p>
               <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                每轮问题随你的回答表现自适应升降，避免太简单或听不懂。
+                考官说完自动开启收音，说完停顿片刻即可自动进入下一轮。
               </p>
             </div>
             <div>
-              <p className="font-mono-num text-sm font-semibold text-slate-900">02. 语音 / 文字自由切换</p>
+              <p className="font-mono-num text-sm font-semibold text-slate-900">
+                02. 动态难度探测
+              </p>
               <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                支持直接点击麦克风开口说英文，也支持安静环境下文字输入。
+                根据你每轮回答的流利度与句式复杂度，实时校准题目深度。
               </p>
             </div>
             <div>
-              <p className="font-mono-num text-sm font-semibold text-slate-900">03. 定制每日路线</p>
+              <p className="font-mono-num text-sm font-semibold text-slate-900">
+                03. 定制每日路线
+              </p>
               <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                定级完成后自动匹配难度对话场景，并写入首批个性化复习词汇。
+                定级完成后自动匹配难度场景，并写入首批个性化复习词汇。
               </p>
             </div>
           </div>
@@ -232,14 +288,14 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <button
               type="button"
-              onClick={beginAssessment}
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-[#1D4ED8] text-white text-sm font-semibold hover:bg-[#1E40AF] transition-colors whitespace-nowrap"
+              onClick={() => void beginAssessment()}
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500 transition-colors whitespace-nowrap"
             >
-              <span>开始首次口语定级</span>
-              <ArrowRight className="w-4 h-4" />
+              <Phone className="w-4 h-4" />
+              <span>拨通首次定级通话</span>
             </button>
             <span className="text-xs text-slate-500">
-              定级结果仅保存在本地设备，随时可重新测试
+              不便开麦时也可在通话中切换键盘输入
             </span>
           </div>
         </div>
@@ -258,7 +314,7 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
             <div>
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>定级已完成</span>
+                <span>语音定级已完成</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono-num">
                   {new Date(latestResult.assessedAt).toLocaleDateString('zh-CN')}
@@ -362,16 +418,16 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
                   onClick={() => onStartPractice(latestResult.recommendedCategory)}
                   className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF] transition-colors"
                 >
-                  <span>进入 {latestResult.level} 难度对话练习</span>
+                  <span>进入 {latestResult.level} 语音场景练习</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
-                  onClick={beginAssessment}
+                  onClick={() => void beginAssessment()}
                   className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>重新定级测试</span>
+                  <span>重新语音定级</span>
                 </button>
               </div>
             </div>
@@ -382,162 +438,229 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
   }
 
   const lastAssistantMsg = [...messages].reverse().find((m) => m.role === 'assistant');
+  const waveColor = isListening
+    ? 'bg-emerald-400'
+    : isSpeaking
+      ? 'bg-blue-400'
+      : 'bg-slate-600';
 
   return (
-    <div className="max-w-4xl mx-auto">
-      <div className="rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col min-h-[540px] max-h-[78vh]">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
+    <div className="max-w-3xl mx-auto">
+      <div className="rounded-3xl bg-[#0F172A] text-white border border-slate-800 overflow-hidden flex flex-col min-h-[580px] justify-between">
+        <div className="px-5 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              首次水平定级对话 · Coach Claire
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              用自然英文回答即可，系统会在第 4 轮结束后自动生成 CEFR 评级报告
+            <p className="text-xs text-emerald-400 font-mono-num">
+              定级通话进行中 · 第 {Math.min(userTurns + 1, TOTAL_TURNS)} / {TOTAL_TURNS} 轮
             </p>
+            <h2 className="mt-0.5 text-base font-semibold text-white">
+              Coach Claire · CEFR 口语定级考官
+            </h2>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="font-mono-num text-xs font-semibold text-[#1D4ED8]">
-              进度 {Math.min(userTurns, TOTAL_TURNS)} / {TOTAL_TURNS}
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              cleanup();
+              setStage(profile.hasCompletedPlacement ? 'result' : 'intro');
+            }}
+            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-red-600/20 border border-red-500/40 text-xs font-medium text-red-200 hover:bg-red-600/30 inline-flex items-center gap-1.5"
+          >
+            <PhoneOff className="w-3.5 h-3.5" />
+            <span>挂断</span>
+          </button>
         </div>
 
-        <div className="h-1 bg-slate-100">
+        <div className="h-1 bg-slate-800">
           <div
-            className="h-full bg-[#1D4ED8] transition-all duration-300"
+            className="h-full bg-emerald-500 transition-all duration-300"
             style={{width: `${(Math.min(userTurns, TOTAL_TURNS) / TOTAL_TURNS) * 100}%`}}
           />
         </div>
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex flex-col ${
-                msg.role === 'user' ? 'items-end' : 'items-start'
-              }`}
-            >
-              <div
-                className={`max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-3.5 text-sm leading-relaxed ${
-                  msg.role === 'user'
-                    ? 'bg-[#1D4ED8] text-white'
-                    : 'bg-[#F7F9FC] text-slate-900 border border-slate-200/80'
-                }`}
-              >
-                <p>{msg.content}</p>
-                {msg.role === 'assistant' && msg.translationZh && (
-                  <p className="mt-2 pt-2 border-t border-slate-200/70 text-xs text-slate-500">
-                    {msg.translationZh}
+        <div className="flex-1 px-6 py-8 flex flex-col items-center justify-center text-center space-y-6">
+          <div
+            className={`w-24 h-24 rounded-full overflow-hidden border-2 transition-colors ${
+              isSpeaking
+                ? 'border-blue-400'
+                : isListening
+                  ? 'border-emerald-400'
+                  : 'border-slate-700'
+            }`}
+          >
+            <img
+              src={HERO_IMAGE}
+              alt="Coach Claire"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="h-12 flex items-center justify-center gap-1.5 w-full max-w-xs"
+          >
+            {audioLevels.map((lvl, idx) => (
+              <span
+                key={idx}
+                className={`w-1.5 rounded-full transition-transform duration-75 ${waveColor}`}
+                style={{
+                  height: '44px',
+                  transform: `scaleY(${Math.max(0.14, Math.min(1, lvl))})`,
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="text-xs sm:text-sm text-slate-300 flex items-center gap-2">
+            {isLoading && <Loader2 className="w-4 h-4 animate-spin text-blue-400" />}
+            <span>
+              {isLoading
+                ? userTurns >= TOTAL_TURNS
+                  ? '正在分析 4 轮通话表现并生成 CEFR 评级报告…'
+                  : 'Claire 正在思考下一个问题…'
+                : isSpeaking
+                  ? 'Claire 正在提问…'
+                  : isListening
+                    ? '正在聆听你的英文回答…'
+                    : '点击下方麦克风开始回答'}
+            </span>
+          </div>
+
+          <div className="w-full max-w-xl space-y-3">
+            {interimTranscript && (
+              <div className="rounded-2xl bg-emerald-950/60 border border-emerald-500/30 px-4 py-3 text-left flex items-center justify-between gap-3">
+                <p className="text-sm text-white">{interimTranscript}</p>
+                <button
+                  type="button"
+                  onClick={() => stopListening(true)}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 text-xs font-semibold text-white shrink-0"
+                >
+                  说完发送
+                </button>
+              </div>
+            )}
+
+            {lastAssistantMsg && (
+              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-left space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>Claire 的提问</span>
+                  <button
+                    type="button"
+                    onClick={() => speak(lastAssistantMsg.content)}
+                    className="inline-flex items-center gap-1 text-blue-300 hover:text-blue-200"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" />
+                    <span>重听</span>
+                  </button>
+                </div>
+                <p className="text-sm sm:text-base text-slate-100 leading-relaxed">
+                  {lastAssistantMsg.content}
+                </p>
+                {lastAssistantMsg.translationZh && (
+                  <p className="text-xs text-slate-400 pt-1.5 border-t border-slate-800">
+                    {lastAssistantMsg.translationZh}
                   </p>
                 )}
               </div>
-              {msg.role === 'assistant' && (
-                <button
-                  type="button"
-                  onClick={() => speak(msg.content)}
-                  className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-1 text-xs text-slate-500 hover:text-[#1D4ED8] transition-colors"
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>朗读原声</span>
-                </button>
-              )}
-            </div>
-          ))}
+            )}
 
-          {isLoading && (
-            <div className="flex items-center gap-2 text-sm text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin text-[#1D4ED8]" />
-              <span>
-                {userTurns >= TOTAL_TURNS
-                  ? '正在分析你的口语表现并生成 CEFR 评级报告...'
-                  : 'Claire 正在思考下一个问题...'}
-              </span>
-            </div>
-          )}
-
-          {error && (
-            <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
-        </div>
-
-        <div className="border-t border-slate-100 bg-[#F7F9FC]/60 p-4 sm:p-5 space-y-3">
-          {lastAssistantMsg?.suggestedReplies &&
-            lastAssistantMsg.suggestedReplies.length > 0 &&
-            !isLoading &&
-            userTurns < TOTAL_TURNS && (
-              <div className="space-y-1.5">
-                <p className="text-xs text-slate-500">灵感参考（点击可直接填入修改）：</p>
-                <div className="flex flex-wrap gap-2">
+            {lastAssistantMsg?.suggestedReplies &&
+              lastAssistantMsg.suggestedReplies.length > 0 &&
+              !isLoading &&
+              userTurns < TOTAL_TURNS && (
+                <div className="flex flex-wrap justify-center gap-2 pt-1">
                   {lastAssistantMsg.suggestedReplies.map((hint, idx) => (
                     <button
                       key={idx}
                       type="button"
-                      onClick={() => setInputText(hint)}
-                      className="text-left text-xs px-3 py-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors"
+                      onClick={() => void sendReply(hint)}
+                      className="text-xs px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:border-blue-400 transition-colors text-left"
                     >
                       {hint}
                     </button>
                   ))}
                 </div>
+              )}
+
+            {(error || sttError) && (
+              <div className="rounded-xl bg-amber-950/60 border border-amber-500/40 px-4 py-2.5 text-xs text-amber-200 text-left">
+                {error || sttError}
               </div>
             )}
 
-          {(interimTranscript || sttError) && (
-            <div className="text-xs px-1">
-              {interimTranscript && (
-                <p className="text-[#1D4ED8]">正在识别：{interimTranscript}</p>
-              )}
-              {sttError && <p className="text-amber-700">{sttError}</p>}
-            </div>
-          )}
-
-          <div className="flex items-center gap-2.5">
-            {sttSupported && (
-              <button
-                type="button"
-                onClick={handleVoiceToggle}
-                disabled={isLoading}
-                aria-label={isListening ? '停止语音输入' : '开始语音输入'}
-                className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl transition-colors shrink-0 ${
-                  isListening
-                    ? 'bg-red-600 text-white hover:bg-red-700'
-                    : 'bg-white border border-slate-200 text-slate-700 hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
-                }`}
-              >
-                {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-              </button>
-            )}
-
-            <input
-              type="text"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+            {showKeyboard && (
+              <form
+                onSubmit={(e) => {
                   e.preventDefault();
                   void sendReply(inputText);
-                }
-              }}
-              disabled={isLoading}
-              placeholder={
-                isListening ? '请开始说英语...' : '输入或说出你的英文回答...'
-              }
-              className="flex-1 min-h-[44px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1D4ED8]"
-            />
-
-            <button
-              type="button"
-              onClick={() => void sendReply(inputText)}
-              disabled={isLoading || !inputText.trim()}
-              aria-label="发送回答"
-              className="min-h-[44px] px-4 rounded-xl bg-[#1D4ED8] text-white text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:bg-[#1E40AF] disabled:opacity-40 transition-colors shrink-0"
-            >
-              <Send className="w-4 h-4" />
-              <span className="hidden sm:inline">发送</span>
-            </button>
+                }}
+                className="flex items-center gap-2 pt-1"
+              >
+                <input
+                  type="text"
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  disabled={isLoading}
+                  placeholder="输入你的英文回答..."
+                  className="flex-1 min-h-[44px] rounded-xl bg-slate-900 border border-slate-700 px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
+                />
+                <button
+                  type="submit"
+                  disabled={isLoading || !inputText.trim()}
+                  className="min-h-[44px] px-4 rounded-xl bg-[#1D4ED8] text-white text-sm font-medium inline-flex items-center gap-1.5 hover:bg-blue-600 disabled:opacity-40 shrink-0"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>发送</span>
+                </button>
+              </form>
+            )}
           </div>
+        </div>
+
+        <div className="px-5 py-5 border-t border-slate-800 bg-slate-950/60 flex items-center justify-center gap-6">
+          <button
+            type="button"
+            onClick={() => lastAssistantMsg && speak(lastAssistantMsg.content)}
+            disabled={!lastAssistantMsg}
+            className="flex flex-col items-center gap-1.5 text-slate-300 hover:text-white disabled:opacity-40"
+          >
+            <span className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center">
+              <Volume2 className="w-5 h-5" />
+            </span>
+            <span className="text-[11px]">重听题目</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleMicPress}
+            disabled={isLoading}
+            className="flex flex-col items-center gap-1.5 text-white disabled:opacity-40"
+          >
+            <span
+              className={`w-16 h-16 rounded-full flex items-center justify-center transition-all ${
+                isListening
+                  ? 'bg-emerald-500 shadow-[0_0_24px_rgba(16,185,129,0.45)]'
+                  : 'bg-[#1D4ED8] hover:bg-blue-600'
+              }`}
+            >
+              {isListening ? <Mic className="w-7 h-7" /> : <MicOff className="w-7 h-7" />}
+            </span>
+            <span className="text-[11px] font-medium">
+              {isListening ? '聆听中' : '点击开口回答'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowKeyboard((v) => !v)}
+            className={`flex flex-col items-center gap-1.5 ${
+              showKeyboard ? 'text-blue-300' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <span className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center">
+              <Keyboard className="w-5 h-5" />
+            </span>
+            <span className="text-[11px]">键盘输入</span>
+          </button>
         </div>
       </div>
     </div>

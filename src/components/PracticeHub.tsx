@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {ArrowRight, Compass, Mic, Plus} from 'lucide-react';
+import {ArrowRight, Compass, Phone, Plus} from 'lucide-react';
 import {
   CATEGORY_IMAGES,
   CATEGORY_META,
@@ -107,14 +107,14 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
 
             <h1 className="mt-3 text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight headline-balance">
               {profile.hasCompletedPlacement
-                ? `用 ${profile.currentLevel} 难度展开今天的沉浸式英语对话`
-                : '先做 3 分钟口语定级，开启你的专属英语对话训练'}
+                ? `拨通 ${profile.currentLevel} 难度 AI 英语语音通话，像母语者一样开口`
+                : '先接通 3 分钟语音定级通话，开启你的专属口语教练'}
             </h1>
 
             <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
               {profile.hasCompletedPlacement
-                ? `${levelInfo.subtitleZh}。选择下方日常生活或职场场景开口练习，结束后自动打分、更新成长轨迹并推荐个性化复习词汇。`
-                : 'AI 考官会通过 4 轮轻松对话评估你的流利度、词汇、语法与地道表达，精准匹配起始难度，后续每天对话持续追踪进步。'}
+                ? `${levelInfo.subtitleZh}。选择下方日常生活或职场场景一键拨通语音通话，免提连续对话，挂断后自动打分、记录进步曲线并推荐词汇复习。`
+                : 'AI 考官会通过 4 轮真实语音通话评估你的流利度、词汇、语法与地道表达，精准匹配起始难度，后续每天通话持续追踪进步。'}
             </p>
           </div>
 
@@ -123,20 +123,20 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
               <button
                 type="button"
                 onClick={onGoAssessment}
-                className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-[#1D4ED8] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1E40AF] transition-colors whitespace-nowrap"
+                className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap"
               >
                 <Compass className="w-4 h-4" />
-                <span>开始首次对话评级</span>
+                <span>拨通首次定级通话</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onStartScenario(visibleScenarios[0] ?? SCENARIOS[0])}
-                className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-[#1D4ED8] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1E40AF] transition-colors whitespace-nowrap"
+                className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap"
               >
-                <Mic className="w-4 h-4" />
-                <span>快速开始今日口语对话</span>
+                <Phone className="w-4 h-4" />
+                <span>一键拨通今日语音通话</span>
               </button>
             )}
 
@@ -358,10 +358,10 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
                 <button
                   type="button"
                   onClick={() => onStartScenario(scenario)}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-[#F7F9FC] border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-[#1D4ED8] hover:border-[#1D4ED8] hover:text-white transition-colors whitespace-nowrap shrink-0"
+                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-[#F7F9FC] border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-emerald-600 hover:border-emerald-600 hover:text-white transition-colors whitespace-nowrap shrink-0"
                 >
-                  <span>进入对话</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>发起通话</span>
                 </button>
               </div>
             </article>
