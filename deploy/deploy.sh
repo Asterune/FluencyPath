@@ -40,6 +40,7 @@ rsync -az --delete -e "ssh -i ${SSH_KEY} -o BatchMode=yes -o ConnectTimeout=10" 
   --exclude 'node_modules/' \
   --exclude 'dist/' \
   --exclude '/data/' \
+  --exclude 'design/' \
   --exclude '.env' \
   --exclude '.DS_Store' \
   "$ROOT_DIR/" "${SSH_USER}@${SERVER}:${REMOTE_DIR}/"

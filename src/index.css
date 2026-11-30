@@ -65,7 +65,18 @@
   }
 }
 
+/* Material Symbols 图标字体：自托管，只保留项目里用到的字形（scripts/build-icon-font.sh 生成）。
+   font-display: block 让图标在字体就绪前保持隐藏，避免 "ins"/"mi" 这类连字文本闪现。 */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
 .material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
   display: inline-block;
   width: 1em;
   height: 1em;

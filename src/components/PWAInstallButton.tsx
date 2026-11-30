@@ -27,17 +27,13 @@ export const PWAInstallButton: React.FC<{compact?: boolean}> = ({compact = false
           compact ? 'px-3 py-1.5 text-xs' : 'px-3 py-1.5 sm:px-4 sm:py-2 text-xs'
         }`}
       >
-        <span
-          className="material-symbols-outlined text-[16px] sm:hidden"
-          aria-hidden="true"
-        >
-          install_mobile
+        {/* 图标的 display 交给外层 span：.material-symbols-outlined 自带 display:inline-block，
+            直接写 sm:hidden / hidden 会被它覆盖，导致两个图标同时出现 */}
+        <span className="sm:hidden inline-flex shrink-0" aria-hidden="true">
+          <span className="material-symbols-outlined text-[16px]">download</span>
         </span>
-        <span
-          className="material-symbols-outlined text-[18px] hidden sm:inline-block"
-          aria-hidden="true"
-        >
-          install_desktop
+        <span className="hidden sm:inline-flex shrink-0" aria-hidden="true">
+          <span className="material-symbols-outlined text-[18px]">install_desktop</span>
         </span>
         <span>{isInstallable ? '安装应用' : '添加到主屏幕'}</span>
       </button>

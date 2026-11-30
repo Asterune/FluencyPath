@@ -63,7 +63,7 @@ function html(width, height) {
   return `<!doctype html>
 <html><head><meta charset="utf-8" />
 <style>
-  html, body { margin: 0; height: 100%; background: #f7f9fc; }
+  html, body { margin: 0; height: 100%; background: #f8faf7; }
   body {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
@@ -72,8 +72,8 @@ function html(width, height) {
   img { width: ${mark}px; height: ${mark}px; border-radius: ${radius}px;
         box-shadow: 0 ${Math.round(mark * 0.2)}px ${Math.round(mark * 0.45)}px -${Math.round(mark * 0.2)}px rgba(29,78,216,.55); }
   .name { margin-top: ${Math.round(unit * 0.05)}px; font-size: ${name}px; font-weight: 800;
-          letter-spacing: -0.02em; color: #0f172a; }
-  .tag { margin-top: ${Math.round(unit * 0.012)}px; font-size: ${tag}px; color: #64748b; letter-spacing: .04em; }
+          letter-spacing: -0.02em; color: #2d6b00; }
+  .tag { margin-top: ${Math.round(unit * 0.012)}px; font-size: ${tag}px; color: #697261; letter-spacing: .04em; }
 </style></head>
 <body>
   <img src="${iconData}" alt="" />

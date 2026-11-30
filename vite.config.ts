@@ -55,7 +55,8 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
           // iOS 开屏图只在启动瞬间由系统读取，没必要进 precache（会多出近 1MB）
-          globIgnores: ['splash/**'],
+          // 场景图 / 吉祥物共约 7MB，首屏也用不到全部，改成运行时 CacheFirst 按需缓存
+          globIgnores: ['splash/**', 'src/assets/**'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
@@ -81,6 +82,21 @@ export default defineConfig(() => {
                 expiration: {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            // 场景配图 / 吉祥物：不进 precache（共约 7MB），看过一次后 CacheFirst 缓存
+            {
+              urlPattern: /\/src\/assets\/.*\.(?:png|jpe?g|webp|gif|svg)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'app-images',
+                expiration: {
+                  maxEntries: 60,
+                  maxAgeSeconds: 60 * 60 * 24 * 60,
                 },
                 cacheableResponse: {
                   statuses: [0, 200],
