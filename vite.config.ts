@@ -25,8 +25,8 @@ export default defineConfig(() => {
           short_name: 'FluencyPulse',
           description:
             '沉浸式 AI 英语口语对话学习应用，支持首次水平定级、按难度场景对话、每日评分学习报告与个性化单词复习。',
-          theme_color: '#1D4ED8',
-          background_color: '#F7F9FC',
+          theme_color: '#2D6B00',
+          background_color: '#F8FAF7',
           display: 'standalone',
           start_url: '/',
           scope: '/',

@@ -448,30 +448,36 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
   if (callPhase === 'ready') {
     return (
       <div className="max-w-4xl mx-auto">
-        <div className="rounded-3xl bg-[#0F172A] text-white overflow-hidden border border-slate-800">
+        <div className="rounded-3xl bg-fp-inverse-surface text-fp-inverse-ink overflow-hidden border-2 border-fp-inverse-surface border-b-4">
           <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-            <div className="md:col-span-5 relative min-h-[220px] bg-slate-900">
+            <div className="md:col-span-5 relative min-h-[220px] bg-black/30">
               <img
                 src={scenario.image}
                 alt={scenario.title}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover opacity-85"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A] via-[#0F172A]/40 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-fp-inverse-surface via-fp-inverse-surface/40 to-transparent" />
               <div className="absolute bottom-5 left-5 right-5">
-                <p className="text-xs text-slate-300">通话对象</p>
-                <p className="mt-1 text-xl font-bold text-white">{partnerName}</p>
-                <p className="text-xs text-slate-300 mt-0.5">{scenario.englishTitle}</p>
+                <p className="text-xs font-bold text-fp-inverse-primary">通话对象</p>
+                <p className="mt-1 font-display text-xl font-black text-white">
+                  {partnerName}
+                </p>
+                <p className="text-xs text-fp-inverse-ink/75 mt-0.5">
+                  {scenario.englishTitle}
+                </p>
               </div>
             </div>
 
             <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
               <div>
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-400">
-                  <span className="whitespace-nowrap">{CATEGORY_META[scenario.category].label}</span>
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-fp-inverse-ink/70">
+                  <span className="whitespace-nowrap">
+                    {CATEGORY_META[scenario.category].label}
+                  </span>
                   <span className="whitespace-nowrap">
                     <span aria-hidden="true" className="mr-1.5">·</span>
-                    <span className="font-mono-num text-blue-300">
+                    <span className="font-mono-num font-bold text-fp-inverse-primary">
                       CEFR {level}（{levelMeta.labelZh}）
                     </span>
                   </span>
@@ -481,26 +487,28 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                   </span>
                 </div>
 
-                <h1 className="mt-2.5 text-2xl font-bold text-white tracking-tight headline-balance">
+                <h1 className="mt-2.5 font-display text-2xl font-black text-white tracking-tight headline-balance">
                   {scenario.title}
                 </h1>
-                <p className="mt-2 text-sm text-slate-300 leading-relaxed">
+                <p className="mt-2 text-sm text-fp-inverse-ink/80 leading-relaxed">
                   {scenario.description}
                 </p>
 
-                <div className="mt-5 pt-5 border-t border-slate-800 space-y-2.5">
-                  <p className="text-xs font-semibold text-slate-300">通话前语音设定</p>
+                <div className="mt-5 pt-5 border-t border-white/15 space-y-2.5">
+                  <p className="text-xs font-bold text-fp-inverse-ink/85">
+                    通话前语音设定
+                  </p>
                   <div className="flex flex-wrap items-center gap-3 text-xs">
-                    <div className="inline-flex items-center rounded-xl bg-slate-800 p-1">
+                    <div className="inline-flex items-center rounded-xl bg-white/10 p-1 border border-white/15">
                       {(['en-US', 'en-GB'] as const).map((acc) => (
                         <button
                           key={acc}
                           type="button"
                           onClick={() => onUpdateProfile({speechAccent: acc})}
-                          className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap ${
+                          className={`px-3 py-1.5 rounded-lg font-display font-extrabold transition-colors whitespace-nowrap cursor-pointer ${
                             profile.speechAccent === acc
-                              ? 'bg-white text-slate-900'
-                              : 'text-slate-300 hover:text-white'
+                              ? 'bg-fp-surface-lowest text-fp-ink'
+                              : 'text-fp-inverse-ink/80 hover:text-white'
                           }`}
                         >
                           {acc === 'en-US' ? '美式口音' : '英式口音'}
@@ -508,16 +516,16 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                       ))}
                     </div>
 
-                    <div className="inline-flex items-center rounded-xl bg-slate-800 p-1">
+                    <div className="inline-flex items-center rounded-xl bg-white/10 p-1 border border-white/15">
                       {[0.8, 1.0, 1.15].map((r) => (
                         <button
                           key={r}
                           type="button"
                           onClick={() => onUpdateProfile({speechRate: r})}
-                          className={`px-2.5 py-1.5 rounded-lg font-mono-num font-medium transition-colors whitespace-nowrap ${
+                          className={`px-2.5 py-1.5 rounded-lg font-mono-num font-bold transition-colors whitespace-nowrap cursor-pointer ${
                             profile.speechRate === r
-                              ? 'bg-white text-slate-900'
-                              : 'text-slate-300 hover:text-white'
+                              ? 'bg-fp-surface-lowest text-fp-ink'
+                              : 'text-fp-inverse-ink/80 hover:text-white'
                           }`}
                         >
                           {r}x
@@ -528,11 +536,13 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                 </div>
 
                 <div className="mt-5 space-y-1.5">
-                  <p className="text-xs font-semibold text-slate-400">本次通话练习目标</p>
-                  <ul className="space-y-1 text-xs text-slate-300">
+                  <p className="text-xs font-bold text-fp-inverse-ink/70">
+                    本次通话练习目标
+                  </p>
+                  <ul className="space-y-1 text-xs text-fp-inverse-ink/85">
                     {scenario.objectives.map((obj, idx) => (
                       <li key={idx}>
-                        <span className="font-mono-num text-blue-400 mr-1.5">
+                        <span className="font-mono-num font-bold text-fp-inverse-primary mr-1.5">
                           0{idx + 1}.
                         </span>
                         {obj}
@@ -546,7 +556,7 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                 <button
                   type="button"
                   onClick={startCall}
-                  className="min-h-[52px] flex-1 inline-flex items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white hover:bg-emerald-500 active:scale-[0.99] transition-all whitespace-nowrap"
+                  className="min-h-[54px] flex-1 inline-flex items-center justify-center gap-2.5 rounded-2xl bg-fp-primary-container px-6 py-3.5 font-display text-sm font-extrabold text-fp-on-primary-container border-2 border-fp-primary border-b-4 hover:bg-fp-primary active:border-b-2 active:translate-y-[2px] transition-all whitespace-nowrap cursor-pointer"
                 >
                   <Phone className="w-4 h-4" />
                   <span>立即拨通语音通话</span>
@@ -554,10 +564,10 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                 <button
                   type="button"
                   onClick={() => setBlindAudioMode((v) => !v)}
-                  className={`min-h-[52px] inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`min-h-[54px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-b-4 px-4 py-3 font-display text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer active:border-b-2 active:translate-y-[2px] ${
                     blindAudioMode
-                      ? 'border-blue-400 bg-blue-500/15 text-blue-200'
-                      : 'border-slate-700 bg-slate-800/70 text-slate-300 hover:border-slate-600'
+                      ? 'border-fp-inverse-primary bg-fp-inverse-primary/15 text-fp-inverse-primary'
+                      : 'border-white/20 bg-white/10 text-fp-inverse-ink/85 hover:bg-white/15'
                   }`}
                 >
                   {blindAudioMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -575,10 +585,12 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
   if (callPhase === 'evaluating') {
     return (
       <div className="max-w-xl mx-auto">
-        <div className="rounded-3xl bg-[#0F172A] text-white border border-slate-800 p-10 text-center space-y-4">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-400 mx-auto" />
-          <h2 className="text-xl font-bold">通话已结束，正在生成今日学习报告…</h2>
-          <p className="text-sm text-slate-300 leading-relaxed">
+        <div className="rounded-3xl bg-fp-inverse-surface text-fp-inverse-ink border-2 border-fp-inverse-surface border-b-4 p-10 text-center space-y-4">
+          <Loader2 className="w-9 h-9 animate-spin text-fp-inverse-primary mx-auto" />
+          <h2 className="font-display text-xl font-black text-white">
+            通话已结束，正在生成今日学习报告…
+          </h2>
+          <p className="text-sm text-fp-inverse-ink/80 leading-relaxed">
             AI 教练正在回顾你刚刚 {formatCallDuration(callSeconds)} 的 {userTurnCount}{' '}
             轮英文通话内容，评估四维得分并提炼个性化复习词汇。
           </p>
@@ -598,33 +610,37 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
 
     return (
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-100">
+        <div className="rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b-2 border-fp-surface-container">
             <div>
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>语音通话评分已入档</span>
+              <div className="flex items-center gap-2 text-xs font-semibold text-fp-ink-variant">
+                <CheckCircle2 className="w-4 h-4 text-fp-primary" />
+                <span className="text-fp-primary font-bold">语音通话评分已入档</span>
                 <span aria-hidden="true">·</span>
                 <span>{completedReport.scenarioTitle}</span>
               </div>
-              <h2 className="mt-2 text-2xl font-bold text-slate-900">
+              <h2 className="mt-2 font-display text-2xl font-black text-fp-ink">
                 本次通话综合得分
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-fp-ink-variant">
                 时长 {formatCallDuration(completedReport.durationSeconds)} · 难度{' '}
-                {completedReport.levelUsed} · {completedReport.turnsCount} 轮发言 ·{' '}
-                {recLabel}
+                <span className="font-mono-num font-bold text-fp-secondary">
+                  {completedReport.levelUsed}
+                </span>{' '}
+                · {completedReport.turnsCount} 轮发言 · {recLabel}
               </p>
             </div>
             <div className="flex items-baseline gap-1.5">
-              <span className="font-mono-num text-5xl font-bold text-[#1D4ED8]">
+              <span className="font-mono-num text-5xl font-black text-fp-primary">
                 {completedReport.overallScore}
               </span>
-              <span className="font-mono-num text-sm text-slate-400">/ 100</span>
+              <span className="font-mono-num text-sm font-bold text-fp-outline">
+                / 100
+              </span>
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-5">
+          <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
             {(
               [
                 ['fluency', '流利度'],
@@ -635,14 +651,14 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
             ).map(([k, label]) => (
               <div key={k} className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600">{label}</span>
-                  <span className="font-mono-num font-semibold text-slate-900">
+                  <span className="text-fp-ink-variant font-semibold">{label}</span>
+                  <span className="font-mono-num font-extrabold text-fp-ink">
                     {completedReport.scores[k]}
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div className="h-2.5 rounded-full bg-fp-surface-container border border-fp-outline-variant/60 overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#1D4ED8]"
+                    className="h-full rounded-full bg-fp-primary-container"
                     style={{width: `${completedReport.scores[k]}%`}}
                   />
                 </div>
@@ -650,49 +666,53 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
             ))}
           </div>
 
-          <div className="mt-6 pt-6 border-t border-slate-100 space-y-5">
+          <div className="mt-6 pt-6 border-t-2 border-fp-surface-container space-y-5">
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">AI 教练总结</h3>
-              <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
+              <h3 className="font-display text-sm font-extrabold text-fp-ink">
+                AI 教练总结
+              </h3>
+              <p className="mt-1.5 text-sm text-fp-ink-variant leading-relaxed">
                 {completedReport.summaryZh}
               </p>
             </div>
 
             {completedReport.corrections.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="font-display text-sm font-extrabold text-fp-ink">
                   关键口语表达打磨（原句对比）
                 </h3>
-                <div className="mt-3 divide-y divide-slate-100 border border-slate-200 rounded-2xl overflow-hidden">
+                <div className="mt-3 divide-y-2 divide-fp-surface-container border-2 border-fp-outline-variant rounded-2xl overflow-hidden">
                   {completedReport.corrections.map((c, idx) => (
-                    <div key={idx} className="p-4 bg-[#F7F9FC]/60 space-y-1.5">
-                      <p className="text-xs text-slate-500 line-through">{c.original}</p>
+                    <div key={idx} className="p-4 bg-fp-surface-low space-y-1.5">
+                      <p className="text-xs text-fp-outline line-through">{c.original}</p>
                       <div className="flex items-center justify-between gap-3">
-                        <p className="text-sm font-medium text-slate-900">{c.improved}</p>
+                        <p className="text-sm font-bold text-fp-ink">{c.improved}</p>
                         <button
                           type="button"
                           onClick={() => speak(c.improved)}
                           aria-label="朗读润色句"
-                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:text-[#1D4ED8] hover:bg-white shrink-0"
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl bg-fp-surface-lowest border-2 border-fp-outline-variant text-fp-secondary hover:bg-fp-secondary-container shrink-0 cursor-pointer"
                         >
                           <Volume2 className="w-4 h-4" />
                         </button>
                       </div>
-                      <p className="text-xs text-slate-600">{c.reasonZh}</p>
+                      <p className="text-xs text-fp-ink-variant">{c.reasonZh}</p>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="rounded-2xl bg-[#F7F9FC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="rounded-2xl bg-fp-inverse-surface text-fp-inverse-ink p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="text-xs text-slate-500">明日练习建议</p>
-                <p className="mt-0.5 text-sm font-medium text-slate-900">
+                <p className="text-xs font-bold text-fp-inverse-primary">
+                  明日练习建议
+                </p>
+                <p className="mt-0.5 text-sm font-medium text-fp-inverse-ink">
                   {completedReport.nextFocusZh}
                 </p>
               </div>
-              <span className="text-xs text-emerald-700 font-medium whitespace-nowrap">
+              <span className="inline-flex items-center rounded-xl bg-fp-inverse-primary/15 border border-fp-inverse-primary/35 px-3 py-1.5 text-xs text-fp-inverse-primary font-bold whitespace-nowrap">
                 已同步 {completedReport.newVocabCount} 个新词至复习词库
               </span>
             </div>
@@ -702,7 +722,7 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
             <button
               type="button"
               onClick={onViewReports}
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF] transition-colors"
+              className="min-h-[48px] inline-flex items-center gap-2 rounded-2xl bg-fp-primary-container px-5 py-2.5 font-display text-sm font-extrabold text-fp-on-primary-container border-2 border-fp-primary border-b-4 hover:bg-fp-primary active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
             >
               <FileBarChart2 className="w-4 h-4" />
               <span>查看成长轨迹与历史报告</span>
@@ -710,7 +730,7 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
             <button
               type="button"
               onClick={onExit}
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+              className="min-h-[48px] inline-flex items-center gap-2 rounded-2xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 px-5 py-2.5 font-display text-sm font-extrabold text-fp-secondary hover:bg-fp-secondary-container active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
             >
               <span>返回场景大厅</span>
             </button>
@@ -722,38 +742,40 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
 
   // Active Voice Call Status Label (Explicit text + icon, never hue-only)
   let callStateText = '点击下方麦克风开口说英语';
-  let waveColorClass = 'bg-slate-600';
+  let waveColorClass = 'bg-white/30';
   if (isThinking) {
     callStateText = `${partnerName} 正在思考回复…`;
-    waveColorClass = 'bg-blue-400/70';
+    waveColorClass = 'bg-[#7CC8FF]/80';
   } else if (isSpeaking) {
     callStateText = `${partnerName} 正在说话 · 点击麦克风可随时打断`;
-    waveColorClass = 'bg-blue-400';
+    waveColorClass = 'bg-[#7CC8FF]';
   } else if (isListening) {
     callStateText = '正在聆听你的英语，说完停顿片刻自动发送';
-    waveColorClass = 'bg-emerald-400';
+    waveColorClass = 'bg-fp-inverse-primary';
   } else if (isMuted) {
     callStateText = '麦克风已静音 · 点击取消静音继续对话';
-    waveColorClass = 'bg-slate-600';
+    waveColorClass = 'bg-white/25';
   }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Primary Live Voice Call Studio (8 cols on desktop, full focus on mobile) */}
-      <section className="lg:col-span-8 rounded-3xl bg-[#0F172A] text-white border border-slate-800 overflow-hidden flex flex-col min-h-[calc(100dvh-110px)] md:min-h-[640px] justify-between">
+      <section className="lg:col-span-8 rounded-3xl bg-fp-inverse-surface text-fp-inverse-ink border-2 border-fp-inverse-surface border-b-4 overflow-hidden flex flex-col min-h-[calc(100dvh-110px)] md:min-h-[640px] justify-between">
         {/* Top Call Header */}
-        <div className="px-4 sm:px-6 py-4 border-b border-slate-800/80 flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 py-4 border-b border-white/10 flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span className="font-mono-num text-emerald-400 font-medium">
+            <div className="flex items-center gap-2 text-xs text-fp-inverse-ink/70">
+              <span className="font-mono-num text-fp-inverse-primary font-bold">
                 通话中 {formatCallDuration(callSeconds)}
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono-num">CEFR {level}</span>
+              <span className="font-mono-num font-semibold">CEFR {level}</span>
               <span aria-hidden="true">·</span>
-              <span className="font-mono-num">第 {userTurnCount + 1} 轮</span>
+              <span className="font-mono-num font-semibold">
+                第 {userTurnCount + 1} 轮
+              </span>
             </div>
-            <h2 className="mt-0.5 text-sm sm:text-base font-semibold text-white truncate">
+            <h2 className="mt-0.5 font-display text-sm sm:text-base font-extrabold text-white truncate">
               {scenario.title}
             </h2>
           </div>
@@ -762,10 +784,10 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
             <button
               type="button"
               onClick={() => setHandsFree((v) => !v)}
-              className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors whitespace-nowrap border ${
+              className={`min-h-[36px] px-3 py-1.5 rounded-xl font-display text-xs font-extrabold transition-colors whitespace-nowrap border-2 cursor-pointer ${
                 handsFree
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200'
-                  : 'border-slate-700 bg-slate-800/80 text-slate-300'
+                  ? 'border-fp-inverse-primary/50 bg-fp-inverse-primary/15 text-fp-inverse-primary'
+                  : 'border-white/20 bg-white/10 text-fp-inverse-ink/80'
               }`}
             >
               {handsFree ? '自动接听：开' : '手动按键说话'}
@@ -775,7 +797,7 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
               type="button"
               onClick={() => setBlindAudioMode((v) => !v)}
               aria-label="切换纯听模式"
-              className="min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-700 bg-slate-800/80 text-slate-200 hover:bg-slate-800 transition-colors whitespace-nowrap inline-flex items-center gap-1.5"
+              className="min-h-[36px] px-3 py-1.5 rounded-xl font-display text-xs font-extrabold border-2 border-white/20 bg-white/10 text-fp-inverse-ink hover:bg-white/15 transition-colors whitespace-nowrap inline-flex items-center gap-1.5 cursor-pointer"
             >
               {blindAudioMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               <span className="hidden sm:inline">
@@ -790,12 +812,12 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
           {/* Partner Circular Avatar Portrait */}
           <div className="relative">
             <div
-              className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-2 transition-colors duration-200 ${
+              className={`w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-[3px] transition-colors duration-200 ${
                 isSpeaking
-                  ? 'border-blue-400 shadow-[0_0_40px_rgba(59,130,246,0.28)]'
+                  ? 'border-[#7CC8FF] shadow-[0_0_40px_rgba(124,200,255,0.3)]'
                   : isListening
-                    ? 'border-emerald-400 shadow-[0_0_40px_rgba(16,185,129,0.28)]'
-                    : 'border-slate-700'
+                    ? 'border-fp-inverse-primary shadow-[0_0_40px_rgba(137,219,87,0.32)]'
+                    : 'border-white/20'
               }`}
             >
               <img
@@ -808,10 +830,10 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
           </div>
 
           <div className="space-y-1">
-            <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            <h3 className="font-display text-xl sm:text-2xl font-black text-white tracking-tight">
               {partnerName}
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-fp-inverse-ink/70">
               {CATEGORY_META[scenario.category].label} · 你的角色：{scenario.role}
             </p>
           </div>
@@ -834,8 +856,10 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
           </div>
 
           {/* Explicit Status Text */}
-          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-200">
-            {isThinking && <Loader2 className="w-4 h-4 animate-spin text-blue-400" />}
+          <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-fp-inverse-ink">
+            {isThinking && (
+              <Loader2 className="w-4 h-4 animate-spin text-[#7CC8FF]" />
+            )}
             <span>{callStateText}</span>
           </div>
 
@@ -843,9 +867,11 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
           <div className="w-full max-w-xl space-y-3">
             {/* Live User Speech Subtitle when speaking */}
             {interimTranscript && (
-              <div className="rounded-2xl bg-emerald-950/60 border border-emerald-500/30 px-4 py-3 text-left flex items-center justify-between gap-3">
+              <div className="rounded-2xl bg-fp-primary/25 border-2 border-fp-inverse-primary/40 px-4 py-3 text-left flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[11px] text-emerald-300">你正在说：</p>
+                  <p className="text-[11px] font-bold text-fp-inverse-primary">
+                    你正在说：
+                  </p>
                   <p className="mt-0.5 text-sm text-white leading-relaxed">
                     {interimTranscript}
                   </p>
@@ -853,7 +879,7 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                 <button
                   type="button"
                   onClick={() => stopListening(true)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500 whitespace-nowrap shrink-0"
+                  className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-fp-primary-container border-2 border-fp-primary border-b-4 text-white font-display text-xs font-extrabold hover:bg-fp-primary active:border-b-2 active:translate-y-[1px] whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   说完发送
                 </button>
@@ -862,24 +888,24 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
 
             {/* Partner Latest Spoken Subtitle (hidden in Blind Listening Mode) */}
             {!blindAudioMode && latestAssistant && (
-              <div className="rounded-2xl bg-slate-900/90 border border-slate-800 px-5 py-4 text-left space-y-2">
-                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                  <span>{partnerName} 刚刚说</span>
+              <div className="rounded-2xl bg-black/25 border-2 border-white/10 px-5 py-4 text-left space-y-2">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-fp-inverse-ink/65">
+                  <span className="font-semibold">{partnerName} 刚刚说</span>
                   {latestAssistant.translationZh && (
                     <button
                       type="button"
                       onClick={() => setShowZhSubtitle((v) => !v)}
-                      className="text-blue-300 hover:text-blue-200"
+                      className="font-bold text-[#7CC8FF] hover:text-white cursor-pointer"
                     >
                       {showZhSubtitle ? '隐藏译文' : '显示译文'}
                     </button>
                   )}
                 </div>
-                <p className="text-sm sm:text-base text-slate-100 leading-relaxed">
+                <p className="text-sm sm:text-base text-white leading-relaxed">
                   {latestAssistant.content}
                 </p>
                 {showZhSubtitle && latestAssistant.translationZh && (
-                  <p className="text-xs text-slate-400 pt-1.5 border-t border-slate-800">
+                  <p className="text-xs text-fp-inverse-ink/70 pt-2 border-t border-white/10">
                     {latestAssistant.translationZh}
                   </p>
                 )}
@@ -888,17 +914,17 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
 
             {/* Compact Instant Coaching Whisper */}
             {latestCoaching && !interimTranscript && (
-              <div className="rounded-2xl bg-slate-900/60 border border-slate-800/90 px-4 py-3 text-left text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="rounded-2xl bg-white/5 border border-white/15 px-4 py-3 text-left text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="space-y-0.5 min-w-0">
-                  <div className="flex items-center gap-2 text-slate-300">
-                    <span className="font-mono-num font-semibold text-blue-300">
+                  <div className="flex items-center gap-2 text-fp-inverse-ink/85">
+                    <span className="font-mono-num font-bold text-fp-inverse-primary">
                       上轮地道度 {latestCoaching.naturalnessScore}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="truncate">{latestCoaching.praiseZh}</span>
                   </div>
                   {latestCoaching.betterExpression && (
-                    <p className="text-slate-200 font-medium">
+                    <p className="text-white font-semibold">
                       升级表达：{latestCoaching.betterExpression}
                     </p>
                   )}
@@ -907,7 +933,7 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                   <button
                     type="button"
                     onClick={() => speak(latestCoaching.betterExpression || '')}
-                    className="inline-flex items-center gap-1 text-blue-300 hover:text-blue-200 whitespace-nowrap shrink-0 self-start sm:self-center"
+                    className="inline-flex items-center gap-1 font-bold text-[#7CC8FF] hover:text-white whitespace-nowrap shrink-0 self-start sm:self-center cursor-pointer"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                     <span>听示范</span>
@@ -918,7 +944,7 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
 
             {/* Error Notices */}
             {(sttError || error) && (
-              <div className="rounded-xl bg-amber-950/60 border border-amber-500/40 px-4 py-2.5 text-xs text-amber-200 text-left">
+              <div className="rounded-2xl bg-fp-tertiary-container/15 border-2 border-amber-400/40 px-4 py-2.5 text-xs text-amber-200 text-left">
                 {error || sttError}
               </div>
             )}
@@ -927,13 +953,13 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
             {showHints &&
               latestAssistant?.suggestedReplies &&
               latestAssistant.suggestedReplies.length > 0 && (
-                <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-left space-y-2">
-                  <div className="flex items-center justify-between text-xs text-slate-400">
-                    <span>卡壳灵感（点击听示范或直接发送）</span>
+                <div className="rounded-2xl bg-black/30 border-2 border-white/15 p-4 text-left space-y-2">
+                  <div className="flex items-center justify-between text-xs text-fp-inverse-ink/75">
+                    <span className="font-bold">卡壳灵感（点击听示范或直接发送）</span>
                     <button
                       type="button"
                       onClick={() => setShowHints(false)}
-                      className="text-slate-400 hover:text-white"
+                      className="text-fp-inverse-ink/70 hover:text-white cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -942,7 +968,7 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                     {latestAssistant.suggestedReplies.map((hint, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between gap-2 rounded-xl bg-slate-800/70 px-3 py-2 text-xs text-slate-100"
+                        className="flex items-center justify-between gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs text-white"
                       >
                         <span className="leading-snug">{hint}</span>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -950,14 +976,14 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                             type="button"
                             onClick={() => speak(hint)}
                             aria-label="听示范读音"
-                            className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-700"
+                            className="p-1.5 rounded-lg text-fp-inverse-ink/80 hover:text-white hover:bg-white/15 cursor-pointer"
                           >
                             <Volume2 className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
                             onClick={() => void sendUtterance(hint)}
-                            className="px-2.5 py-1 rounded-lg bg-[#1D4ED8] text-white font-medium hover:bg-blue-600"
+                            className="px-2.5 py-1 rounded-lg bg-fp-primary-container border border-fp-primary text-white font-display font-bold hover:bg-fp-primary cursor-pointer"
                           >
                             说出这句
                           </button>
@@ -983,12 +1009,12 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                   onChange={(e) => setInputText(e.target.value)}
                   disabled={isThinking}
                   placeholder="不便开麦时，可直接输入英文回复..."
-                  className="flex-1 min-h-[44px] rounded-xl bg-slate-900 border border-slate-700 px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
+                  className="flex-1 min-h-[46px] rounded-2xl bg-black/30 border-2 border-white/20 px-4 py-2 text-sm text-white placeholder:text-fp-inverse-ink/45 focus:outline-none focus:border-fp-inverse-primary"
                 />
                 <button
                   type="submit"
                   disabled={isThinking || !inputText.trim()}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#1D4ED8] text-white text-sm font-medium inline-flex items-center gap-1.5 hover:bg-blue-600 disabled:opacity-40 shrink-0"
+                  className="min-h-[46px] px-4 rounded-2xl bg-fp-primary-container border-2 border-fp-primary border-b-4 text-white font-display text-sm font-extrabold inline-flex items-center gap-1.5 hover:bg-fp-primary disabled:opacity-40 shrink-0 cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                   <span>发送</span>
@@ -999,39 +1025,41 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
         </div>
 
         {/* Bottom Phone Call Control Dock */}
-        <div className="px-4 sm:px-6 py-5 border-t border-slate-800/80 bg-slate-950/60 pb-safe">
+        <div className="px-4 sm:px-6 py-5 border-t border-white/10 bg-black/25 pb-safe">
           <div className="flex items-center justify-center gap-3 sm:gap-5">
             {/* Replay Last Line */}
             <button
               type="button"
               onClick={() => latestAssistant && speak(latestAssistant.content)}
               disabled={!latestAssistant}
-              className="flex flex-col items-center gap-1.5 min-w-[52px] text-slate-300 hover:text-white disabled:opacity-40 transition-colors"
+              className="flex flex-col items-center gap-1.5 min-w-[52px] text-fp-inverse-ink/80 hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
             >
-              <span className="w-12 h-12 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition-colors">
+              <span className="w-12 h-12 rounded-2xl bg-white/10 border-2 border-white/15 border-b-4 hover:bg-white/15 flex items-center justify-center transition-colors">
                 <Volume2 className="w-5 h-5" />
               </span>
-              <span className="text-[11px] whitespace-nowrap">重听</span>
+              <span className="text-[11px] font-semibold whitespace-nowrap">重听</span>
             </button>
 
             {/* Hints Toggle */}
             <button
               type="button"
               onClick={() => setShowHints((v) => !v)}
-              className={`flex flex-col items-center gap-1.5 min-w-[52px] transition-colors ${
-                showHints ? 'text-blue-300' : 'text-slate-300 hover:text-white'
+              className={`flex flex-col items-center gap-1.5 min-w-[52px] transition-colors cursor-pointer ${
+                showHints
+                  ? 'text-fp-inverse-primary'
+                  : 'text-fp-inverse-ink/80 hover:text-white'
               }`}
             >
               <span
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
+                className={`w-12 h-12 rounded-2xl border-2 border-b-4 flex items-center justify-center transition-colors ${
                   showHints
-                    ? 'bg-blue-500/20 border border-blue-400/50'
-                    : 'bg-slate-800 hover:bg-slate-700'
+                    ? 'bg-fp-inverse-primary/20 border-fp-inverse-primary/60'
+                    : 'bg-white/10 border-white/15 hover:bg-white/15'
                 }`}
               >
                 <Lightbulb className="w-5 h-5" />
               </span>
-              <span className="text-[11px] whitespace-nowrap">提示</span>
+              <span className="text-[11px] font-semibold whitespace-nowrap">提示</span>
             </button>
 
             {/* Primary Center Speak / Listening Button */}
@@ -1039,17 +1067,17 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
               type="button"
               onClick={handleMicAction}
               disabled={isThinking}
-              className="flex flex-col items-center gap-1.5 min-w-[68px] text-white disabled:opacity-50"
+              className="flex flex-col items-center gap-1.5 min-w-[68px] text-white disabled:opacity-50 cursor-pointer"
             >
               <span
-                className={`w-16 h-16 rounded-full flex items-center justify-center transition-all active:scale-95 ${
+                className={`w-16 h-16 rounded-full border-2 border-b-4 flex items-center justify-center transition-all active:scale-95 ${
                   isListening
-                    ? 'bg-emerald-500 hover:bg-emerald-400 shadow-[0_0_28px_rgba(16,185,129,0.45)]'
+                    ? 'bg-fp-primary-container border-fp-primary shadow-[0_0_28px_rgba(137,219,87,0.45)]'
                     : isSpeaking
-                      ? 'bg-[#1D4ED8] hover:bg-blue-600'
+                      ? 'bg-fp-secondary border-[#085A91] hover:brightness-110'
                       : isMuted
-                        ? 'bg-slate-700 hover:bg-slate-600'
-                        : 'bg-[#1D4ED8] hover:bg-blue-600'
+                        ? 'bg-white/15 border-white/25 hover:bg-white/20'
+                        : 'bg-fp-primary-container border-fp-primary hover:bg-fp-primary'
                 }`}
               >
                 {isMuted ? (
@@ -1058,7 +1086,7 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                   <Mic className="w-7 h-7" />
                 )}
               </span>
-              <span className="text-[11px] font-medium whitespace-nowrap">
+              <span className="font-display text-[11px] font-extrabold whitespace-nowrap">
                 {isListening
                   ? interimTranscript
                     ? '点击发送'
@@ -1075,50 +1103,52 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
             <button
               type="button"
               onClick={() => setShowKeyboard((v) => !v)}
-              className={`flex flex-col items-center gap-1.5 min-w-[52px] transition-colors ${
-                showKeyboard ? 'text-blue-300' : 'text-slate-300 hover:text-white'
+              className={`flex flex-col items-center gap-1.5 min-w-[52px] transition-colors cursor-pointer ${
+                showKeyboard
+                  ? 'text-[#7CC8FF]'
+                  : 'text-fp-inverse-ink/80 hover:text-white'
               }`}
             >
               <span
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
+                className={`w-12 h-12 rounded-2xl border-2 border-b-4 flex items-center justify-center transition-colors ${
                   showKeyboard
-                    ? 'bg-blue-500/20 border border-blue-400/50'
-                    : 'bg-slate-800 hover:bg-slate-700'
+                    ? 'bg-[#7CC8FF]/20 border-[#7CC8FF]/60'
+                    : 'bg-white/10 border-white/15 hover:bg-white/15'
                 }`}
               >
                 <Keyboard className="w-5 h-5" />
               </span>
-              <span className="text-[11px] whitespace-nowrap">键盘</span>
+              <span className="text-[11px] font-semibold whitespace-nowrap">键盘</span>
             </button>
 
             {/* Hang Up & Score */}
             <button
               type="button"
               onClick={() => void hangUpAndEvaluate()}
-              className="flex flex-col items-center gap-1.5 min-w-[56px] text-red-300 hover:text-red-200 transition-colors"
+              className="flex flex-col items-center gap-1.5 min-w-[56px] text-red-300 hover:text-red-200 transition-colors cursor-pointer"
             >
-              <span className="w-12 h-12 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center transition-colors">
+              <span className="w-12 h-12 rounded-2xl bg-fp-error border-2 border-[#8C1111] border-b-4 hover:brightness-110 text-white flex items-center justify-center transition-all active:scale-95">
                 <PhoneOff className="w-5 h-5" />
               </span>
-              <span className="text-[11px] font-medium whitespace-nowrap">
+              <span className="font-display text-[11px] font-extrabold whitespace-nowrap">
                 {userTurnCount > 0 ? '挂断评分' : '挂断'}
               </span>
             </button>
           </div>
 
           {/* Mobile Transcript Accordion Trigger */}
-          <div className="mt-4 pt-3 border-t border-slate-800/70 flex items-center justify-between text-xs text-slate-400 lg:hidden">
+          <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-fp-inverse-ink/70 lg:hidden">
             <button
               type="button"
               onClick={handleToggleMute}
-              className="py-1 text-slate-300 hover:text-white"
+              className="py-1 text-fp-inverse-ink/80 hover:text-white font-semibold"
             >
               {isMuted ? '取消静音' : '暂时静音'}
             </button>
             <button
               type="button"
               onClick={() => setShowMobileTranscript((v) => !v)}
-              className="inline-flex items-center gap-1.5 py-1 text-slate-200 font-medium"
+              className="inline-flex items-center gap-1.5 py-1 text-white font-display font-extrabold"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>通话实录 ({messages.length})</span>
@@ -1138,15 +1168,17 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
           showMobileTranscript ? 'block' : 'hidden lg:block'
         }`}
       >
-        <div className="rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col max-h-[640px]">
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div className="rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 overflow-hidden flex flex-col max-h-[640px]">
+          <div className="px-5 py-4 border-b-2 border-fp-surface-container flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">实时通话实录与润色</h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h3 className="font-display text-sm font-extrabold text-fp-ink">
+                实时通话实录与润色
+              </h3>
+              <p className="text-xs text-fp-ink-variant mt-0.5">
                 边聊边自动记录逐句改进建议与高频生词
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 text-xs font-mono-num text-[#1D4ED8] font-semibold shrink-0">
+            <span className="inline-flex items-center gap-1 rounded-xl bg-fp-secondary-container text-fp-on-secondary-container border border-fp-secondary/30 px-2.5 py-1 text-xs font-mono-num font-extrabold shrink-0">
               <BookOpen className="w-3.5 h-3.5" />+{savedVocabCount}
             </span>
           </div>
@@ -1157,15 +1189,15 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
           >
             {messages.map((msg) => (
               <div key={msg.id} className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] text-slate-400">
-                  <span className="font-medium text-slate-600">
+                <div className="flex items-center justify-between text-[11px] text-fp-outline">
+                  <span className="font-bold text-fp-ink-variant">
                     {msg.role === 'user' ? '你' : partnerName}
                   </span>
                   {msg.role === 'assistant' && (
                     <button
                       type="button"
                       onClick={() => speak(msg.content)}
-                      className="inline-flex items-center gap-1 text-slate-400 hover:text-[#1D4ED8]"
+                      className="inline-flex items-center gap-1 font-semibold text-fp-outline hover:text-fp-secondary cursor-pointer"
                     >
                       <Volume2 className="w-3 h-3" />
                       <span>重听</span>
@@ -1176,33 +1208,37 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
                 <div
                   className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                     msg.role === 'user'
-                      ? 'bg-[#1D4ED8] text-white'
-                      : 'bg-[#F7F9FC] text-slate-800 border border-slate-200/70'
+                      ? 'bg-fp-primary-container text-fp-on-primary-container font-medium border-2 border-fp-primary'
+                      : 'bg-fp-surface-low text-fp-ink border-2 border-fp-outline-variant/80'
                   }`}
                 >
                   <p>{msg.content}</p>
                   {msg.role === 'assistant' && msg.translationZh && !blindAudioMode && (
-                    <p className="mt-1.5 pt-1.5 border-t border-slate-200/70 text-[11px] text-slate-500">
+                    <p className="mt-1.5 pt-1.5 border-t border-fp-outline-variant/70 text-[11px] text-fp-ink-variant">
                       {msg.translationZh}
                     </p>
                   )}
                 </div>
 
                 {msg.coaching && (
-                  <div className="rounded-xl bg-[#F7F9FC] border border-slate-200/80 px-3 py-2 text-[11px] space-y-1">
+                  <div className="rounded-2xl bg-fp-secondary-container/45 border-2 border-fp-secondary/25 px-3 py-2 text-[11px] space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-medium text-slate-700">地道度点评</span>
-                      <span className="font-mono-num font-semibold text-[#1D4ED8]">
+                      <span className="font-bold text-fp-on-secondary-container">
+                        地道度点评
+                      </span>
+                      <span className="font-mono-num font-extrabold text-fp-secondary">
                         {msg.coaching.naturalnessScore} 分
                       </span>
                     </div>
                     {msg.coaching.betterExpression && (
-                      <p className="text-slate-900 font-medium">
+                      <p className="text-fp-ink font-semibold">
                         更地道：{msg.coaching.betterExpression}
                       </p>
                     )}
                     {msg.coaching.explanationZh && (
-                      <p className="text-slate-500">{msg.coaching.explanationZh}</p>
+                      <p className="text-fp-ink-variant">
+                        {msg.coaching.explanationZh}
+                      </p>
                     )}
                   </div>
                 )}
@@ -1211,17 +1247,17 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
           </div>
 
           {/* Speech Settings Footer in Side Panel */}
-          <div className="px-4 py-3 border-t border-slate-100 bg-[#F7F9FC] flex items-center justify-between gap-2 text-xs">
-            <div className="inline-flex items-center rounded-lg bg-slate-200/70 p-0.5">
+          <div className="px-4 py-3 border-t-2 border-fp-surface-container bg-fp-surface-low flex items-center justify-between gap-2 text-xs">
+            <div className="inline-flex items-center rounded-xl bg-fp-surface-container p-0.5 border border-fp-outline-variant">
               {(['en-US', 'en-GB'] as const).map((acc) => (
                 <button
                   key={acc}
                   type="button"
                   onClick={() => onUpdateProfile({speechAccent: acc})}
-                  className={`px-2 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                  className={`px-2.5 py-1 rounded-lg font-display text-[11px] font-extrabold transition-colors cursor-pointer ${
                     profile.speechAccent === acc
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600'
+                      ? 'bg-fp-surface-lowest text-fp-ink shadow-2xs'
+                      : 'text-fp-ink-variant'
                   }`}
                 >
                   {acc === 'en-US' ? '美音' : '英音'}
@@ -1229,16 +1265,16 @@ export const ConversationRoom: React.FC<ConversationRoomProps> = ({
               ))}
             </div>
 
-            <div className="inline-flex items-center rounded-lg bg-slate-200/70 p-0.5">
+            <div className="inline-flex items-center rounded-xl bg-fp-surface-container p-0.5 border border-fp-outline-variant">
               {[0.8, 1.0, 1.15].map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => onUpdateProfile({speechRate: r})}
-                  className={`px-2 py-1 rounded-md font-mono-num text-[11px] font-medium transition-colors ${
+                  className={`px-2 py-1 rounded-lg font-mono-num text-[11px] font-bold transition-colors cursor-pointer ${
                     profile.speechRate === r
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600'
+                      ? 'bg-fp-surface-lowest text-fp-ink shadow-2xs'
+                      : 'text-fp-ink-variant'
                   }`}
                 >
                   {r}x

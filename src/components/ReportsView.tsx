@@ -139,8 +139,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
     if (chartPoints.length === 0) {
       return (
         <div className="h-52 flex flex-col items-center justify-center text-center px-4">
-          <p className="text-sm font-medium text-slate-700">尚无口语进步轨迹数据</p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="font-display text-sm font-extrabold text-fp-ink">
+            尚无口语进步轨迹数据
+          </p>
+          <p className="mt-1 text-xs text-fp-ink-variant">
             完成首次定级或任意一场情景对话后，这里将自动绘制你的每日得分变化曲线。
           </p>
         </div>
@@ -185,8 +187,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         >
           <defs>
             <linearGradient id="fpAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1D4ED8" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="#3B8700" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#3B8700" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
@@ -199,14 +201,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                   x2={width - padX}
                   y1={y}
                   y2={y}
-                  stroke="#E2E8F0"
-                  strokeDasharray="3 4"
+                  stroke="#D7DDD2"
+                  strokeDasharray="4 4"
                 />
                 <text
                   x={padX - 10}
                   y={y + 4}
                   textAnchor="end"
-                  className="fill-slate-400 text-[10px]"
+                  className="fill-fp-outline text-[10px] font-semibold"
                   style={{fontFamily: 'var(--font-mono)'}}
                 >
                   {tick}
@@ -221,8 +223,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             <path
               d={linePath}
               fill="none"
-              stroke="#1D4ED8"
-              strokeWidth="2.5"
+              stroke="#2D6B00"
+              strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -233,16 +235,16 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               <circle
                 cx={c.x}
                 cy={c.y}
-                r="4.5"
+                r="5"
                 fill="#FFFFFF"
-                stroke="#1D4ED8"
-                strokeWidth="2.5"
+                stroke="#2D6B00"
+                strokeWidth="3"
               />
               <text
                 x={c.x}
-                y={c.y - 10}
+                y={c.y - 11}
                 textAnchor="middle"
-                className="fill-slate-800 text-[11px] font-semibold"
+                className="fill-fp-ink text-[11px] font-bold"
                 style={{fontFamily: 'var(--font-mono)'}}
               >
                 {c.value}
@@ -251,7 +253,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 x={c.x}
                 y={height - 6}
                 textAnchor="middle"
-                className="fill-slate-500 text-[10px]"
+                className="fill-fp-outline text-[10px] font-medium"
                 style={{fontFamily: 'var(--font-mono)'}}
               >
                 {c.label}
@@ -264,53 +266,75 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 lg:space-y-8">
       {/* Top 4 KPI Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-white border border-slate-200 p-5">
-          <p className="text-xs text-slate-500">当前 CEFR 等级</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div className="rounded-2xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-fp-ink-variant">当前 CEFR 等级</p>
+            <span className="material-symbols-outlined material-symbols-filled text-fp-secondary text-[18px]">
+              workspace_premium
+            </span>
+          </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-mono-num text-3xl font-bold text-[#1D4ED8]">
+            <span className="font-mono-num text-3xl font-extrabold text-fp-primary">
               {profile.currentLevel}
             </span>
-            <span className="text-xs text-slate-600">
+            <span className="text-xs font-semibold text-fp-ink-variant">
               {CEFR_LEVELS[profile.currentLevel].labelZh}
             </span>
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-5">
-          <p className="text-xs text-slate-500">连续口语打卡</p>
+        <div className="rounded-2xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-fp-ink-variant">连续口语打卡</p>
+            <span className="material-symbols-outlined material-symbols-filled text-fp-tertiary text-[18px]">
+              local_fire_department
+            </span>
+          </div>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="font-mono-num text-3xl font-bold text-slate-900">
+            <span className="font-mono-num text-3xl font-extrabold text-fp-ink">
               {profile.streakDays}
             </span>
-            <span className="text-xs text-slate-500">天</span>
+            <span className="text-xs font-semibold text-fp-outline">天</span>
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-5">
-          <p className="text-xs text-slate-500">已完成评分对话</p>
+        <div className="rounded-2xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-fp-ink-variant">已完成评分对话</p>
+            <span className="material-symbols-outlined material-symbols-filled text-fp-secondary text-[18px]">
+              bolt
+            </span>
+          </div>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="font-mono-num text-3xl font-bold text-slate-900">
+            <span className="font-mono-num text-3xl font-extrabold text-fp-ink">
               {reports.length}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs font-semibold text-fp-outline">
               场 · {profile.totalMinutes} 分钟
             </span>
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-5">
-          <p className="text-xs text-slate-500">综合平均分</p>
+        <div className="rounded-2xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-bold text-fp-ink-variant">综合平均分</p>
+            <span className="material-symbols-outlined material-symbols-filled text-fp-primary-container text-[18px]">
+              trending_up
+            </span>
+          </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-mono-num text-3xl font-bold text-slate-900">
+            <span className="font-mono-num text-3xl font-extrabold text-fp-ink">
               {avgScore || '—'}
             </span>
             {scoreDelta !== null && (
               <span
-                className={`font-mono-num text-xs font-medium ${
-                  scoreDelta >= 0 ? 'text-emerald-700' : 'text-amber-700'
+                className={`font-mono-num text-xs font-bold px-2 py-0.5 rounded-lg border ${
+                  scoreDelta >= 0
+                    ? 'bg-fp-surface-low text-fp-primary border-fp-primary/25'
+                    : 'bg-fp-tertiary-container text-fp-on-tertiary-container border-fp-tertiary/25'
                 }`}
               >
                 {scoreDelta >= 0 ? `+${scoreDelta}` : scoreDelta} 趋势
@@ -321,25 +345,27 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       </div>
 
       {/* Trajectory Chart + Four-Dimension Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-8 rounded-3xl bg-white border border-slate-200 p-6 flex flex-col justify-between">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+        <div className="lg:col-span-8 rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-5 sm:p-6 flex flex-col justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">每日进步轨迹</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="font-display text-lg font-extrabold text-fp-ink">
+                每日进步轨迹
+              </h2>
+              <p className="text-xs text-fp-ink-variant mt-0.5">
                 追踪每次评分对话的得分变化，直观见证口语成长曲线
               </p>
             </div>
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto">
+            <div className="flex items-center gap-1 p-1 bg-fp-surface-low border-2 border-fp-outline-variant/80 rounded-2xl overflow-x-auto">
               {(Object.keys(METRIC_LABELS) as MetricKey[]).map((key) => (
                 <button
                   key={key}
                   type="button"
                   onClick={() => setSelectedMetric(key)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-display font-extrabold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedMetric === key
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-fp-secondary-container text-fp-on-secondary-container border-2 border-fp-secondary'
+                      : 'text-fp-ink-variant border-2 border-transparent hover:text-fp-ink'
                   }`}
                 >
                   {METRIC_LABELS[key]}
@@ -351,10 +377,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           {renderChart()}
         </div>
 
-        <div className="lg:col-span-4 rounded-3xl bg-white border border-slate-200 p-6 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-4 rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-5 sm:p-6 flex flex-col justify-between space-y-6">
           <div>
-            <h2 className="text-base font-bold text-slate-900">近 7 场四维能力画像</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 className="font-display text-base font-extrabold text-fp-ink">
+              近 7 场四维能力画像
+            </h2>
+            <p className="text-xs text-fp-ink-variant mt-0.5">
               识别你的优势能力与最值得突破的薄弱环节
             </p>
 
@@ -371,14 +399,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 return (
                   <div key={key} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-slate-700 font-medium">{label}</span>
-                      <span className="font-mono-num font-semibold text-slate-900">
+                      <span className="text-fp-ink font-semibold">{label}</span>
+                      <span className="font-mono-num font-bold text-fp-ink">
                         {score || '—'}
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                    <div className="h-2.5 rounded-full bg-fp-surface-container border border-fp-outline-variant/60 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#1D4ED8] transition-all duration-300"
+                        className="h-full rounded-full bg-fp-primary-container transition-all duration-300"
                         style={{width: `${score}%`}}
                       />
                     </div>
@@ -388,8 +416,10 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100">
-            <p className="text-xs text-slate-500 mb-2">CEFR 进阶阶梯</p>
+          <div className="pt-4 border-t-2 border-fp-surface-container">
+            <p className="text-xs font-bold text-fp-ink-variant mb-2.5">
+              CEFR 进阶阶梯
+            </p>
             <div className="grid grid-cols-5 gap-1.5">
               {LEVEL_ORDER.map((lvl) => {
                 const idx = LEVEL_ORDER.indexOf(lvl);
@@ -399,12 +429,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 return (
                   <div
                     key={lvl}
-                    className={`rounded-lg py-2 text-center font-mono-num text-xs font-semibold ${
+                    className={`rounded-xl py-2 text-center font-mono-num text-xs font-extrabold border-2 ${
                       isCurrent
-                        ? 'bg-[#1D4ED8] text-white'
+                        ? 'bg-fp-secondary text-fp-on-secondary border-fp-secondary border-b-4'
                         : isPassed
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-500'
+                          ? 'bg-fp-secondary-container text-fp-on-secondary-container border-fp-secondary/40'
+                          : 'bg-fp-surface-low text-fp-outline border-fp-outline-variant'
                     }`}
                   >
                     {lvl}
@@ -420,39 +450,41 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">每日学习报告档案</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h2 className="font-display text-lg font-extrabold text-fp-ink">
+              每日学习报告档案
+            </h2>
+            <p className="text-xs text-fp-ink-variant mt-0.5">
               点击任意场次查看逐句润色建议、AI 复盘与明日练习方向
             </p>
           </div>
         </div>
 
         {reports.length === 0 ? (
-          <div className="rounded-3xl bg-white border border-slate-200 p-10 text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+          <div className="rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-8 sm:p-10 text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-fp-secondary-container text-fp-secondary border-2 border-fp-secondary/30 flex items-center justify-center mx-auto">
               <FileText className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-slate-900">
+              <h3 className="font-display text-base font-extrabold text-fp-ink">
                 还没有已生成的每日学习报告
               </h3>
-              <p className="mt-1 text-sm text-slate-500 max-w-md mx-auto">
-                选择一个日常生活或职场场景开口练习几轮，点击「结束并评分」即可生成你的第一份专属学习报告。
+              <p className="mt-1.5 text-sm text-fp-ink-variant max-w-md mx-auto leading-relaxed">
+                选择一个日常生活或职场场景开口练习几轮，点击「挂断评分」即可生成你的第一份专属学习报告。
               </p>
             </div>
             <button
               type="button"
               onClick={onStartPractice}
-              className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF] transition-colors"
+              className="min-h-[48px] inline-flex items-center gap-2 rounded-2xl bg-fp-primary-container px-6 py-3 font-display text-sm font-extrabold text-fp-on-primary-container border-2 border-fp-primary border-b-4 hover:bg-fp-primary active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
             >
               <span>开始今日首次对话</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
             {/* Session List */}
-            <div className="lg:col-span-5 rounded-3xl bg-white border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+            <div className="lg:col-span-5 rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 divide-y-2 divide-fp-surface-container overflow-hidden">
               {reports.map((rep) => {
                 const isSelected = activeReport?.id === rep.id;
                 return (
@@ -460,31 +492,35 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                     key={rep.id}
                     type="button"
                     onClick={() => setSelectedReportId(rep.id)}
-                    className={`w-full text-left p-4 sm:p-5 transition-colors flex items-center justify-between gap-4 ${
-                      isSelected ? 'bg-[#F7F9FC]' : 'hover:bg-slate-50'
+                    className={`w-full text-left p-4 sm:p-5 transition-colors flex items-center justify-between gap-4 cursor-pointer ${
+                      isSelected
+                        ? 'bg-fp-secondary-container/60'
+                        : 'hover:bg-fp-surface-low'
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 truncate">
+                      <p className="font-display text-sm font-extrabold text-fp-ink truncate">
                         {rep.scenarioTitle}
                       </p>
-                      <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-                        <span className="font-mono-num">{rep.date}</span>
+                      <div className="mt-1 flex items-center gap-2 text-xs text-fp-outline">
+                        <span className="font-mono-num font-semibold">{rep.date}</span>
                         <span aria-hidden="true">·</span>
                         <span>{CATEGORY_META[rep.category].label}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono-num">{rep.levelUsed}</span>
+                        <span className="font-mono-num font-bold text-fp-secondary">
+                          {rep.levelUsed}
+                        </span>
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <span
-                        className={`font-mono-num text-xl font-bold ${
-                          isSelected ? 'text-[#1D4ED8]' : 'text-slate-900'
+                        className={`font-mono-num text-xl font-extrabold ${
+                          isSelected ? 'text-fp-primary' : 'text-fp-ink'
                         }`}
                       >
                         {rep.overallScore}
                       </span>
-                      <p className="text-[11px] text-slate-400 font-mono-num">
+                      <p className="text-[11px] text-fp-outline font-mono-num font-semibold">
                         {rep.turnsCount} 轮
                       </p>
                     </div>
@@ -495,19 +531,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
             {/* Active Report Detail */}
             {activeReport && (
-              <div className="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 space-y-6">
-                <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-100">
+              <div className="lg:col-span-7 rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-5 sm:p-6 space-y-6">
+                <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b-2 border-fp-surface-container">
                   <div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500">
+                    <div className="flex items-center gap-2 text-xs text-fp-outline font-semibold">
                       <span className="font-mono-num">{activeReport.date}</span>
                       <span aria-hidden="true">·</span>
                       <span>{CATEGORY_META[activeReport.category].label}</span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono-num">
+                      <span className="font-mono-num font-bold text-fp-secondary">
                         CEFR {activeReport.levelUsed}
                       </span>
                     </div>
-                    <h3 className="mt-1.5 text-xl font-bold text-slate-900">
+                    <h3 className="mt-1.5 font-display text-xl font-extrabold text-fp-ink">
                       {activeReport.scenarioTitle}
                     </h3>
                   </div>
@@ -515,12 +551,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => void copyMarkdownReport(activeReport)}
-                    className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                    className="min-h-[42px] inline-flex items-center gap-1.5 rounded-2xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 px-3.5 py-2 font-display text-xs font-extrabold text-fp-secondary hover:bg-fp-secondary-container active:border-b-2 active:translate-y-[2px] transition-all cursor-pointer"
                   >
                     {copiedId === activeReport.id ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>已复制 Markdown</span>
+                        <Check className="w-3.5 h-3.5 text-fp-primary" />
+                        <span className="text-fp-primary">已复制 Markdown</span>
                       </>
                     ) : (
                       <>
@@ -531,7 +567,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                   {(
                     [
                       ['fluency', '流利度'],
@@ -540,9 +576,12 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                       ['expression', '地道表达'],
                     ] as const
                   ).map(([k, label]) => (
-                    <div key={k} className="rounded-2xl bg-[#F7F9FC] p-3.5">
-                      <p className="text-xs text-slate-500">{label}</p>
-                      <p className="mt-1 font-mono-num text-xl font-bold text-slate-900">
+                    <div
+                      key={k}
+                      className="rounded-2xl bg-fp-surface-low border-2 border-fp-outline-variant/70 p-3.5"
+                    >
+                      <p className="text-xs font-semibold text-fp-ink-variant">{label}</p>
+                      <p className="mt-1 font-mono-num text-xl font-extrabold text-fp-ink">
                         {activeReport.scores[k]}
                       </p>
                     </div>
@@ -551,16 +590,20 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
                 <div className="space-y-4">
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-900">复盘总结</h4>
-                    <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
+                    <h4 className="font-display text-sm font-extrabold text-fp-ink">
+                      复盘总结
+                    </h4>
+                    <p className="mt-1.5 text-sm text-fp-ink-variant leading-relaxed">
                       {activeReport.summaryZh}
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <h5 className="text-xs font-semibold text-emerald-700">本场亮点</h5>
-                      <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
+                    <div className="rounded-2xl bg-fp-surface-low border-2 border-fp-outline-variant/70 p-4">
+                      <h5 className="font-display text-xs font-extrabold text-fp-primary">
+                        本场亮点
+                      </h5>
+                      <ul className="mt-2 space-y-1.5 text-xs text-fp-ink-variant">
                         {activeReport.highlightsZh.map((item, i) => (
                           <li key={i} className="leading-relaxed">
                             · {item}
@@ -568,9 +611,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                         ))}
                       </ul>
                     </div>
-                    <div>
-                      <h5 className="text-xs font-semibold text-amber-700">重点打磨</h5>
-                      <ul className="mt-2 space-y-1.5 text-xs text-slate-700">
+                    <div className="rounded-2xl bg-fp-tertiary-container/50 border-2 border-fp-tertiary/25 p-4">
+                      <h5 className="font-display text-xs font-extrabold text-fp-tertiary">
+                        重点打磨
+                      </h5>
+                      <ul className="mt-2 space-y-1.5 text-xs text-fp-on-tertiary-container">
                         {activeReport.improvementsZh.map((item, i) => (
                           <li key={i} className="leading-relaxed">
                             · {item}
@@ -582,44 +627,48 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                 </div>
 
                 {activeReport.corrections.length > 0 && (
-                  <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                    <h4 className="text-sm font-semibold text-slate-900">
+                  <div className="space-y-2.5 pt-3 border-t-2 border-fp-surface-container">
+                    <h4 className="font-display text-sm font-extrabold text-fp-ink">
                       表达对比与地道润色
                     </h4>
                     <div className="space-y-3">
                       {activeReport.corrections.map((c, idx) => (
                         <div
                           key={idx}
-                          className="rounded-2xl bg-[#F7F9FC] p-4 space-y-1.5"
+                          className="rounded-2xl bg-fp-surface-low border-2 border-fp-outline-variant/70 p-4 space-y-1.5"
                         >
-                          <p className="text-xs text-slate-500 line-through">
+                          <p className="text-xs text-fp-outline line-through">
                             {c.original}
                           </p>
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-sm font-semibold text-slate-900">
+                            <p className="text-sm font-bold text-fp-ink">
                               {c.improved}
                             </p>
                             <button
                               type="button"
                               onClick={() => speak(c.improved)}
                               aria-label="朗读地道表达"
-                              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-lg text-slate-500 hover:text-[#1D4ED8] hover:bg-white shrink-0"
+                              className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-xl bg-fp-surface-lowest border-2 border-fp-outline-variant text-fp-secondary hover:bg-fp-secondary-container shrink-0 cursor-pointer transition-colors"
                             >
                               <Volume2 className="w-4 h-4" />
                             </button>
                           </div>
-                          <p className="text-xs text-slate-600">{c.reasonZh}</p>
+                          <p className="text-xs text-fp-ink-variant">{c.reasonZh}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
 
-                <div className="rounded-2xl bg-slate-900 text-white p-4 flex items-start gap-3">
-                  <TrendingUp className="w-4 h-4 text-blue-300 mt-0.5 shrink-0" />
+                <div className="rounded-2xl bg-fp-inverse-surface border-2 border-fp-inverse-surface border-b-4 text-fp-inverse-ink p-4 sm:p-5 flex items-start gap-3">
+                  <TrendingUp className="w-5 h-5 text-fp-inverse-primary mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-xs text-slate-300">明日口语突破建议</p>
-                    <p className="mt-0.5 text-sm font-medium">{activeReport.nextFocusZh}</p>
+                    <p className="text-xs font-bold text-fp-inverse-primary">
+                      明日口语突破建议
+                    </p>
+                    <p className="mt-1 text-sm font-medium leading-relaxed text-fp-inverse-ink">
+                      {activeReport.nextFocusZh}
+                    </p>
                   </div>
                 </div>
               </div>

@@ -20,7 +20,7 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#1D4ED8" />
+    <meta name="theme-color" content="#2D6B00" />
     <meta name="color-scheme" content="light" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -32,7 +32,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Nunito:wght@700;800;900&family=Source+Code+Pro:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
       rel="stylesheet"
     />
 
@@ -59,7 +63,7 @@
       html,
       body {
         margin: 0;
-        background: #f7f9fc;
+        background: #f8faf7;
       }
       #boot {
         position: fixed;
@@ -70,19 +74,16 @@
         align-items: center;
         justify-content: center;
         padding: 0 24px env(safe-area-inset-bottom, 0px);
-        background: #f7f9fc;
-        font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        background: #f8faf7;
+        font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
         transition: opacity 0.24s ease;
-        /* 只是冷启动的视觉占位，绝不能挡住页面点击：
-           浏览器把窗口藏到后台时 requestAnimationFrame 会暂停，
-           占位层若留在页面上会让整页点不动。 */
         pointer-events: none;
       }
       #boot .boot-mark {
         width: 88px;
         height: 88px;
         border-radius: 22px;
-        box-shadow: 0 18px 40px -18px rgba(29, 78, 216, 0.55);
+        box-shadow: 0 18px 40px -18px rgba(45, 107, 0, 0.45);
         animation: boot-pop 0.5s cubic-bezier(0.32, 0.72, 0, 1) both;
       }
       #boot strong {
@@ -90,31 +91,31 @@
         font-size: 24px;
         font-weight: 800;
         letter-spacing: -0.02em;
-        color: #0f172a;
+        color: #2d6b00;
         animation: boot-fade 0.5s 0.06s ease both;
       }
       #boot small {
         margin-top: 6px;
         font-size: 12px;
-        color: #64748b;
+        color: #414939;
         letter-spacing: 0.04em;
         animation: boot-fade 0.5s 0.12s ease both;
       }
       #boot .boot-bar {
         position: relative;
         width: 84px;
-        height: 3px;
+        height: 4px;
         margin-top: 26px;
         overflow: hidden;
         border-radius: 999px;
-        background: #dbe3f0;
+        background: #d7ddd2;
       }
       #boot .boot-bar i {
         position: absolute;
         inset: 0 auto 0 0;
         width: 40%;
         border-radius: inherit;
-        background: #1d4ed8;
+        background: #3b8700;
         animation: boot-slide 1.1s ease-in-out infinite;
       }
       #boot.is-hidden {
@@ -159,7 +160,7 @@
       }
     </style>
   </head>
-  <body class="bg-[#F7F9FC] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+  <body class="bg-[#F8FAF7] text-[#181D14] antialiased selection:bg-[#DDF4FF] selection:text-[#003E66]">
     <div id="boot" aria-hidden="true">
       <img class="boot-mark" src="/pwa-192x192.png" alt="" width="88" height="88" />
       <strong>FluencyPulse</strong>

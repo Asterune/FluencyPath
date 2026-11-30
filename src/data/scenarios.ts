@@ -3,6 +3,9 @@ import type {CEFRLevel, Scenario, ScenarioCategory, VocabCard} from '../types';
 export const HERO_IMAGE =
   '/src/assets/images/hero_studio_conversation_1795876775297.jpg';
 
+export const COACH_MASCOT_IMAGE =
+  '/src/assets/images/coach_mascot_stitch.png';
+
 export const CATEGORY_IMAGES: Record<ScenarioCategory, string> = {
   daily: '/src/assets/images/scenario_daily_life_1795876776244.jpg',
   workplace: '/src/assets/images/scenario_workplace_1795876777124.jpg',
@@ -120,7 +123,7 @@ export const SCENARIOS: Scenario[] = [
       "Hi there! Thanks for calling the leasing office. I heard you wanted to check on something in your apartment—what's going on?",
     recommendedLevels: ['A2', 'B1', 'B2'],
     durationMinutes: 6,
-    image: CATEGORY_IMAGES.daily,
+    image: '/src/assets/images/scenario_apartment_living_1796002670182.jpg',
     objectives: ['准确描述故障现象', '协商具体的预约时间窗口', '确认费用归属与后续跟进'],
   },
   {
@@ -136,7 +139,7 @@ export const SCENARIOS: Scenario[] = [
       "Good evening! Have you had a chance to look over the menu, or can I walk you through tonight's specials?",
     recommendedLevels: ['A1', 'A2', 'B1'],
     durationMinutes: 5,
-    image: CATEGORY_IMAGES.daily,
+    image: '/src/assets/images/scenario_bistro_dining_1796002671786.jpg',
     objectives: ['询问推荐菜品与做法', '清晰说明忌口/过敏需求', '自然礼貌地提出请求'],
   },
   {
@@ -152,7 +155,7 @@ export const SCENARIOS: Scenario[] = [
       "Morning everyone! Let's keep today's standup quick. Could you share your update—what wrapped up yesterday, what's on your plate today, and any blockers?",
     recommendedLevels: ['A2', 'B1', 'B2'],
     durationMinutes: 6,
-    image: CATEGORY_IMAGES.workplace,
+    image: '/src/assets/images/scenario_stitch_extra.png',
     objectives: ['清晰区分已完成与进行中任务', '精准表达阻塞原因与求助对象', '使用地道职场短语（on track / unblock）'],
   },
   {
@@ -216,7 +219,7 @@ export const SCENARIOS: Scenario[] = [
       "Great keynote, wasn't it? I'm Alex—I flew in from Toronto for the conference. What brought you to this event?",
     recommendedLevels: ['B1', 'B2', 'C1'],
     durationMinutes: 7,
-    image: CATEGORY_IMAGES.travel,
+    image: '/src/assets/images/scenario_tech_mixer_1796002671783.jpg',
     objectives: ['用一句话清晰介绍职业背景', '通过延伸提问延续对话', '自然收尾并交换联系方式'],
   },
 ];

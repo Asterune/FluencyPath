@@ -1,5 +1,4 @@
 import React, {useMemo, useState} from 'react';
-import {ArrowRight, Compass, Phone, Plus} from 'lucide-react';
 import {
   CATEGORY_IMAGES,
   CATEGORY_META,
@@ -84,58 +83,74 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
   };
 
   return (
-    <div className="space-y-8">
-      {/* Editorial Hero Split (2-Column Balanced Stretch) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 flex flex-col justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-              <span>
+    <div className="flex flex-col gap-6 sm:gap-8">
+      {/* Hero & Gamified CEFR Studio Split */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+        {/* Left Hero Card */}
+        <div className="lg:col-span-7 rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-5 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
+          <div className="flex flex-col gap-3.5 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-fp-tertiary-container text-fp-on-tertiary-container font-display text-xs font-extrabold tabular-nums">
+                <span
+                  className="material-symbols-outlined material-symbols-filled text-[15px]"
+                  aria-hidden="true"
+                >
+                  local_fire_department
+                </span>
+                <span>连续打卡 {profile.streakDays} 天</span>
+              </span>
+
+              <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-fp-secondary-container text-fp-on-secondary-container font-display text-xs font-extrabold tabular-nums">
+                <span
+                  className="material-symbols-outlined material-symbols-filled text-[15px]"
+                  aria-hidden="true"
+                >
+                  bolt
+                </span>
+                <span>已完成 {reports.length} 场对话</span>
+              </span>
+
+              <span className="hidden sm:inline font-display text-xs font-bold text-fp-ink-variant">
                 {profile.hasCompletedPlacement
-                  ? `已定级 · CEFR ${profile.currentLevel}（${levelInfo.labelZh}）`
-                  : '尚未完成首次口语定级'}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono-num">
-                连续打卡 {profile.streakDays} 天
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono-num">
-                已完成 {reports.length} 场对话
+                  ? `· 已定级 CEFR ${profile.currentLevel}`
+                  : '· 尚未完成首次定级'}
               </span>
             </div>
 
-            <h1 className="mt-3 text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight leading-tight headline-balance">
+            <h1 className="font-display text-[26px] leading-[34px] sm:text-[36px] sm:leading-[44px] font-extrabold text-fp-ink tracking-tight headline-balance">
               {profile.hasCompletedPlacement
-                ? `拨通 ${profile.currentLevel} 难度 AI 英语语音通话，像母语者一样开口`
-                : '先接通 3 分钟语音定级通话，开启你的专属口语教练'}
+                ? `拨通 ${profile.currentLevel} 难度 AI 英语语音通话，像母语者一样开口！`
+                : '先接通 3 分钟语音定级通话，开启你的专属口语教练！'}
             </h1>
 
-            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base text-fp-ink-variant leading-relaxed max-w-prose">
               {profile.hasCompletedPlacement
-                ? `${levelInfo.subtitleZh}。选择下方日常生活或职场场景一键拨通语音通话，免提连续对话，挂断后自动打分、记录进步曲线并推荐词汇复习。`
-                : 'AI 考官会通过 4 轮真实语音通话评估你的流利度、词汇、语法与地道表达，精准匹配起始难度，后续每天通话持续追踪进步。'}
+                ? `${levelInfo.subtitleZh}。选择下方日常生活或职场场景一键拨通语音通话，免提连续对话，挂断后自动打分并推荐词汇复习。`
+                : 'AI 考官会通过 4 轮真实语音通话评估你的流利度、词汇、语法与地道表达，精准匹配起始难度，每天打卡持续解锁新成就。'}
             </p>
           </div>
 
-          <div className="mt-6 pt-6 border-t border-slate-100 flex flex-wrap items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
             {!profile.hasCompletedPlacement ? (
               <button
                 type="button"
                 onClick={onGoAssessment}
-                className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-fp-primary-container text-fp-on-primary-container border-2 border-fp-primary border-b-4 hover:bg-fp-primary active:border-b-2 active:translate-y-[2px] transition-all duration-100 ease-out font-display text-sm font-extrabold whitespace-nowrap cursor-pointer"
               >
-                <Compass className="w-4 h-4" />
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  call
+                </span>
                 <span>拨通首次定级通话</span>
-                <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onStartScenario(visibleScenarios[0] ?? SCENARIOS[0])}
-                className="min-h-[48px] inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors whitespace-nowrap"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-fp-primary-container text-fp-on-primary-container border-2 border-fp-primary border-b-4 hover:bg-fp-primary active:border-b-2 active:translate-y-[2px] transition-all duration-100 ease-out font-display text-sm font-extrabold whitespace-nowrap cursor-pointer"
               >
-                <Phone className="w-4 h-4" />
+                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                  call
+                </span>
                 <span>一键拨通今日语音通话</span>
               </button>
             )}
@@ -143,79 +158,110 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
             <button
               type="button"
               onClick={onGoVocabulary}
-              className="min-h-[48px] inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+              className="min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-fp-surface-lowest text-fp-secondary border-2 border-fp-outline-variant border-b-4 hover:bg-fp-secondary-container active:border-b-2 active:translate-y-[2px] transition-all duration-100 ease-out font-display text-sm font-extrabold tabular-nums whitespace-nowrap cursor-pointer"
             >
-              <span>复习待巩固词汇（{dueVocabCount}）</span>
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                menu_book
+              </span>
+              <span>复习待巩固词汇 ({dueVocabCount})</span>
             </button>
           </div>
         </div>
 
-        <div className="lg:col-span-5 relative rounded-3xl overflow-hidden bg-slate-900 min-h-[240px] lg:min-h-0">
-          <img
-            src={HERO_IMAGE}
-            alt="阳光充足的现代咖啡馆对话练习空间"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent flex flex-col justify-end p-6 text-white">
-            <p className="text-xs text-slate-200">今日口语难度档位</p>
-            <div className="mt-1 flex items-baseline gap-2.5">
-              <span className="font-mono-num text-2xl font-bold">
-                CEFR {profile.currentLevel}
-              </span>
-              <span className="text-sm text-slate-200">
-                {levelInfo.labelZh} · {levelInfo.speechPace}
-              </span>
-            </div>
+        {/* Right Studio CEFR Card (Inverse Dark Surface) */}
+        <aside className="lg:col-span-5 rounded-3xl bg-fp-inverse-surface text-fp-inverse-ink border-2 border-fp-inverse-surface border-b-4 overflow-hidden flex flex-col justify-between">
+          <div className="relative h-36 sm:h-52 overflow-hidden">
+            <img
+              src={HERO_IMAGE}
+              alt="温暖晨光下的木质桌面与陶瓷咖啡杯，营造沉浸式口语对话氛围"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-fp-inverse-surface via-transparent to-transparent" />
           </div>
+
+          <div className="p-4 sm:p-6 flex sm:flex-col items-center sm:items-stretch justify-between gap-2">
+            <div className="flex flex-col gap-0.5 sm:gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display text-xs font-extrabold text-fp-inverse-primary">
+                  今日口语难度档位
+                </span>
+                <span className="hidden sm:inline-flex items-center gap-1 font-display text-xs font-bold text-fp-inverse-ink">
+                  <span
+                    className="material-symbols-outlined text-[15px] text-fp-inverse-primary"
+                    aria-hidden="true"
+                  >
+                    mic
+                  </span>
+                  <span>语音引擎就绪</span>
+                </span>
+              </div>
+
+              <div className="flex items-baseline gap-2.5">
+                <span className="font-display text-xl sm:text-3xl font-extrabold text-fp-inverse-ink tabular-nums">
+                  CEFR {profile.currentLevel}
+                </span>
+                <span className="hidden sm:inline text-sm text-fp-inverse-ink">
+                  {levelInfo.labelZh} · {levelInfo.speechPace}
+                </span>
+              </div>
+
+              <p className="hidden sm:block text-xs text-fp-outline-variant leading-relaxed">
+                支持随时切换语速与追问深度，通话结束后自动生成发音与表达报告。
+              </p>
+            </div>
+
+            <span className="sm:hidden text-xs text-fp-inverse-ink shrink-0">
+              {levelInfo.labelZh} · {levelInfo.speechPace}
+            </span>
+          </div>
+        </aside>
+      </section>
+
+      {/* Adaptive CEFR Difficulty Bar */}
+      <section className="sm:rounded-3xl sm:bg-fp-surface-lowest sm:border-2 sm:border-fp-outline-variant sm:border-b-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
+        <div className="flex flex-col gap-0.5">
+          <h2 className="font-display text-base font-extrabold text-fp-ink">
+            对话难度自适应调节
+          </h2>
+          <p className="hidden sm:block text-xs text-fp-ink-variant">
+            AI 的句式长度、词汇深度与追问节奏会严格遵循所选 CEFR 级别
+          </p>
+        </div>
+
+        <div
+          role="group"
+          aria-label="选择 CEFR 难度级别"
+          className="flex sm:flex-wrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0"
+        >
+          {LEVEL_ORDER.map((lvl) => {
+            const active = profile.currentLevel === lvl;
+            return (
+              <button
+                key={lvl}
+                type="button"
+                aria-pressed={active}
+                onClick={() => onSelectLevel(lvl)}
+                className={`shrink-0 min-h-[42px] px-4 py-2 rounded-2xl border-2 border-b-4 font-display text-xs font-extrabold transition-all duration-100 ease-out active:border-b-2 active:translate-y-[2px] whitespace-nowrap cursor-pointer ${
+                  active
+                    ? 'bg-fp-secondary text-fp-on-secondary border-fp-secondary'
+                    : 'bg-fp-surface-lowest text-fp-ink-variant border-fp-outline-variant hover:bg-fp-surface-low'
+                }`}
+              >
+                <span className="tabular-nums">{lvl}</span> {CEFR_LEVELS[lvl].labelZh}
+              </button>
+            );
+          })}
         </div>
       </section>
 
-      {/* Difficulty Selector & Category Filter Bar */}
-      <section className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              对话难度自适应调节
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              AI 的句式长度、词汇深度与追问节奏会严格遵循所选 CEFR 级别
-            </p>
-          </div>
-
-          <div
-            role="group"
-            aria-label="选择对话难度等级"
-            className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto max-w-full"
-          >
-            {LEVEL_ORDER.map((lvl) => {
-              const active = profile.currentLevel === lvl;
-              return (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => onSelectLevel(lvl)}
-                  className={`min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    active
-                      ? 'bg-[#1D4ED8] text-white'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <span className="font-mono-num">{lvl}</span>{' '}
-                  <span className="font-normal opacity-90">
-                    {CEFR_LEVELS[lvl].labelZh}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Scenario Filters, Custom Scenario & 3-Column Grid */}
+      <section className="flex flex-col gap-4 sm:gap-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
           <div
             role="tablist"
             aria-label="场景分类筛选"
-            className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto max-w-full"
+            className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0"
           >
             {(
               [
@@ -224,41 +270,70 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
                 ['workplace', '职场商务'],
                 ['travel', '出行社交'],
               ] as const
-            ).map(([cat, label]) => (
-              <button
-                key={cat}
-                role="tab"
-                aria-selected={selectedCategory === cat}
-                type="button"
-                onClick={() => onSelectCategory(cat)}
-                className={`min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                  selectedCategory === cat
-                    ? 'bg-white text-slate-900 shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+            ).map(([cat, label]) => {
+              const active = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  role="tab"
+                  aria-selected={active}
+                  type="button"
+                  onClick={() => onSelectCategory(cat)}
+                  className={`shrink-0 min-h-[40px] px-4 py-1.5 sm:py-2 rounded-full border-2 font-display text-xs font-extrabold transition-colors duration-100 ease-out whitespace-nowrap cursor-pointer ${
+                    active
+                      ? 'bg-fp-ink text-fp-surface border-fp-ink'
+                      : 'bg-fp-surface-lowest text-fp-ink-variant border-fp-outline-variant hover:bg-fp-surface-low'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
+          {/* Desktop Custom Scenario Button */}
           <button
             type="button"
             onClick={() => setShowCustomForm((v) => !v)}
-            className="min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 min-h-[42px] px-4 py-2 rounded-2xl bg-fp-surface-lowest text-fp-secondary border-2 border-fp-outline-variant border-b-4 hover:bg-fp-secondary-container active:border-b-2 active:translate-y-[2px] transition-all duration-100 ease-out font-display text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              add_circle
+            </span>
             <span>自定义对话场景</span>
+          </button>
+
+          {/* Mobile Dashed Interactive Custom Scenario Card */}
+          <button
+            type="button"
+            onClick={() => setShowCustomForm((v) => !v)}
+            className="sm:hidden w-full text-left rounded-2xl bg-fp-surface-low border-2 border-dashed border-fp-outline-variant p-4 flex items-center gap-3.5 hover:bg-fp-surface-container transition-colors cursor-pointer"
+          >
+            <span
+              className="material-symbols-outlined text-[24px] text-fp-secondary shrink-0"
+              aria-hidden="true"
+            >
+              add_circle
+            </span>
+            <div className="min-w-0">
+              <h3 className="font-display text-sm font-extrabold text-fp-ink">
+                自定义对话场景
+              </h3>
+              <p className="text-xs text-fp-ink-variant">
+                输入你想演练的真实情境与 AI 角色
+              </p>
+            </div>
           </button>
         </div>
 
+        {/* Expandable Custom Scenario Form */}
         {showCustomForm && (
           <form
             onSubmit={handleLaunchCustom}
-            className="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+            className="rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-5 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end"
           >
-            <div className="md:col-span-5 space-y-1">
-              <label className="text-xs font-medium text-slate-700">
+            <div className="md:col-span-5 space-y-1.5">
+              <label className="font-display text-xs font-extrabold text-fp-ink">
                 你想练习的具体场景主题
               </label>
               <input
@@ -267,27 +342,31 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
                 value={customTitle}
                 onChange={(e) => setCustomTitle(e.target.value)}
                 placeholder="例如：向海外客户汇报 Q4 增长复盘 / 纽约看牙医预约"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#F7F9FC] px-3.5 py-2 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full min-h-[44px] rounded-2xl border-2 border-fp-outline-variant bg-fp-surface-low px-3.5 py-2 text-sm text-fp-ink focus:bg-fp-surface-lowest focus:outline-none focus:border-fp-secondary"
               />
             </div>
 
-            <div className="md:col-span-3 space-y-1">
-              <label className="text-xs font-medium text-slate-700">你的角色（选填）</label>
+            <div className="md:col-span-3 space-y-1.5">
+              <label className="font-display text-xs font-extrabold text-fp-ink">
+                你的角色（选填）
+              </label>
               <input
                 type="text"
                 value={customRole}
                 onChange={(e) => setCustomRole(e.target.value)}
                 placeholder="例如：产品经理 / 房客"
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#F7F9FC] px-3.5 py-2 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full min-h-[44px] rounded-2xl border-2 border-fp-outline-variant bg-fp-surface-low px-3.5 py-2 text-sm text-fp-ink focus:bg-fp-surface-lowest focus:outline-none focus:border-fp-secondary"
               />
             </div>
 
-            <div className="md:col-span-2 space-y-1">
-              <label className="text-xs font-medium text-slate-700">所属分类</label>
+            <div className="md:col-span-2 space-y-1.5">
+              <label className="font-display text-xs font-extrabold text-fp-ink">
+                所属分类
+              </label>
               <select
                 value={customCategory}
                 onChange={(e) => setCustomCategory(e.target.value as ScenarioCategory)}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-[#F7F9FC] px-3 py-2 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#1D4ED8]"
+                className="w-full min-h-[44px] rounded-2xl border-2 border-fp-outline-variant bg-fp-surface-low px-3 py-2 text-sm text-fp-ink focus:bg-fp-surface-lowest focus:outline-none focus:border-fp-secondary"
               >
                 <option value="daily">日常生活</option>
                 <option value="workplace">职场商务</option>
@@ -298,26 +377,24 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
             <div className="md:col-span-2">
               <button
                 type="submit"
-                className="w-full min-h-[44px] rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition-colors whitespace-nowrap"
+                className="w-full min-h-[44px] rounded-2xl bg-fp-primary-container text-fp-on-primary-container border-2 border-fp-primary border-b-4 hover:bg-fp-primary active:border-b-2 active:translate-y-[2px] px-4 py-2 font-display text-sm font-extrabold transition-all duration-100 whitespace-nowrap cursor-pointer"
               >
                 立即开练
               </button>
             </div>
           </form>
         )}
-      </section>
 
-      {/* Curated Scenario Cards Grid */}
-      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {visibleScenarios.map((scenario) => {
-          const isMatched = scenario.recommendedLevels.includes(profile.currentLevel);
-          return (
-            <article
-              key={scenario.id}
-              className="group rounded-3xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between transition-colors hover:border-slate-300"
-            >
-              <div>
-                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-100 relative">
+        {/* 3-Column Scenario Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-stretch">
+          {visibleScenarios.map((scenario) => {
+            const isMatched = scenario.recommendedLevels.includes(profile.currentLevel);
+            return (
+              <article
+                key={scenario.id}
+                className="group rounded-2xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 overflow-hidden flex flex-col h-full hover:border-fp-secondary transition-colors duration-100 ease-out"
+              >
+                <div className="aspect-video w-full bg-fp-surface-container overflow-hidden">
                   <img
                     src={scenario.image}
                     alt={scenario.title}
@@ -326,47 +403,55 @@ export const PracticeHub: React.FC<PracticeHubProps> = ({
                   />
                 </div>
 
-                <div className="p-5 space-y-2.5">
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <span>{scenario.categoryLabel}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono-num">约 {scenario.durationMinutes} 分钟</span>
-                    {isMatched && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="text-[#1D4ED8] font-medium">
-                          匹配当前 {profile.currentLevel}
-                        </span>
-                      </>
-                    )}
+                <div className="p-4 sm:p-6 flex flex-col flex-1 gap-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-xs font-extrabold text-fp-ink-variant tabular-nums">
+                      {scenario.categoryLabel} · 约 {scenario.durationMinutes} 分钟
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full font-display text-xs font-bold whitespace-nowrap ${
+                        isMatched
+                          ? 'bg-fp-secondary-container text-fp-on-secondary-container'
+                          : 'bg-fp-surface-low text-fp-ink-variant'
+                      }`}
+                    >
+                      {isMatched
+                        ? `匹配 ${profile.currentLevel}`
+                        : `推荐 ${scenario.recommendedLevels[0]}–${scenario.recommendedLevels[scenario.recommendedLevels.length - 1]}`}
+                    </span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-900 leading-snug">
-                    {scenario.title}
-                  </h3>
-                  <p className="text-xs text-slate-500">{scenario.englishTitle}</p>
-                  <p className="text-sm text-slate-600 leading-relaxed pt-1">
+                  <header className="flex flex-col gap-0.5">
+                    <h3 className="font-display text-base sm:text-lg font-extrabold text-fp-ink leading-snug headline-balance">
+                      {scenario.title}
+                    </h3>
+                    <p className="text-xs text-fp-ink-variant">{scenario.englishTitle}</p>
+                  </header>
+
+                  <p className="text-sm text-fp-ink-variant leading-relaxed flex-1">
                     {scenario.description}
                   </p>
-                </div>
-              </div>
 
-              <div className="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                <span className="text-xs text-slate-500 truncate">
-                  角色：{scenario.role}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onStartScenario(scenario)}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-[#F7F9FC] border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-emerald-600 hover:border-emerald-600 hover:text-white transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>发起通话</span>
-                </button>
-              </div>
-            </article>
-          );
-        })}
+                  <footer className="pt-3 border-t-2 border-fp-surface-container flex items-center justify-between gap-2">
+                    <span className="text-xs text-fp-ink-variant truncate">
+                      角色：{scenario.role}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onStartScenario(scenario)}
+                      className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-fp-primary-container text-fp-on-primary-container border-2 border-fp-primary border-b-4 hover:bg-fp-primary active:border-b-2 active:translate-y-[2px] transition-all duration-100 ease-out font-display text-xs font-extrabold whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                        call
+                      </span>
+                      <span>发起通话</span>
+                    </button>
+                  </footer>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </section>
     </div>
   );

@@ -1,11 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {
-  ArrowLeft,
-  BookOpen,
-  Compass,
-  FileBarChart2,
-  MessageSquareText,
-} from 'lucide-react';
+import {ArrowLeft} from 'lucide-react';
 import {ConversationRoom} from './components/ConversationRoom';
 import {OfflineIndicator, PWAInstallButton} from './components/PWAInstallButton';
 import {PlacementAssessment} from './components/PlacementAssessment';
@@ -50,12 +44,12 @@ import type {
 const NAV_ITEMS: Array<{
   id: ActiveTab;
   label: string;
-  Icon: React.ComponentType<{className?: string}>;
+  symbol: string;
 }> = [
-  {id: 'practice', label: '口语练习', Icon: MessageSquareText},
-  {id: 'assessment', label: '水平定级', Icon: Compass},
-  {id: 'reports', label: '学习报告', Icon: FileBarChart2},
-  {id: 'vocabulary', label: '单词复习', Icon: BookOpen},
+  {id: 'practice', label: '口语练习', symbol: 'mic'},
+  {id: 'assessment', label: '水平定级', symbol: 'explore'},
+  {id: 'reports', label: '学习报告', symbol: 'analytics'},
+  {id: 'vocabulary', label: '单词复习', symbol: 'menu_book'},
 ];
 
 export default function App() {
@@ -213,24 +207,23 @@ export default function App() {
   // 场景 id 失效时上面会立刻纠错回首页，这一帧先把一级页渲染出来，避免闪空白
   const currentTab = activeTab ?? 'practice';
 
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F9FC] text-slate-900">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 h-[56px] sm:h-[64px] bg-white/90 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
-          {/* Zone 1: 二级页显示「返回 + 标题」，一级页显示品牌字标 */}
+    <div className="min-h-screen flex flex-col bg-fp-bg text-fp-ink">
+      {/* Top Navigation Shell — Stitch Tactile 3-Zone Contract */}
+      <header className="sticky top-0 z-30 h-14 sm:h-16 bg-fp-surface-lowest border-b-2 border-fp-outline-variant">
+        <div className="max-w-[1200px] mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6">
+          {/* Zone 1: Brand Lockup (or Back + Title in Voice Room) */}
           {showRoom ? (
-            <div className="flex items-center gap-1.5 min-w-0 -ml-1.5">
+            <div className="flex items-center gap-2 min-w-0 -ml-1.5">
               <button
                 type="button"
                 onClick={handleExitScenario}
                 aria-label="返回上一页"
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 active:bg-slate-200 transition-colors"
+                className="min-h-[42px] min-w-[42px] inline-flex items-center justify-center rounded-xl text-fp-ink hover:bg-fp-surface-low active:bg-fp-surface-container transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-              <span className="text-sm font-semibold text-slate-900 truncate max-w-[52vw] sm:max-w-xs">
+              <span className="font-display text-sm sm:text-base font-extrabold text-fp-ink truncate max-w-[54vw] sm:max-w-xs">
                 {scenario.title}
               </span>
             </div>
@@ -238,39 +231,55 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleSelectNav('practice')}
-              className="font-display text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0 hover:text-[#1D4ED8] transition-colors"
+              className="flex items-center gap-2 sm:gap-2.5 text-fp-ink shrink-0 cursor-pointer group"
             >
-              FluencyPulse
+              <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-2xl bg-fp-primary-container text-fp-on-primary-container border-2 border-fp-primary border-b-4 inline-flex items-center justify-center group-hover:bg-fp-primary transition-colors">
+                <span
+                  className="material-symbols-outlined text-[18px] sm:text-[22px]"
+                  aria-hidden="true"
+                >
+                  graphic_eq
+                </span>
+              </span>
+              <span className="font-display text-lg sm:text-xl font-extrabold tracking-tight text-fp-primary whitespace-nowrap">
+                FluencyPulse
+              </span>
             </button>
           )}
 
-          {/* Zone 2: 4 clean single-line navigation links */}
+          {/* Zone 2: Desktop Segmented Horizontal Navigation */}
           <nav
             aria-label="主导航"
-            className={`hidden md:flex items-center gap-7 text-sm font-medium ${
-              showRoom ? 'md:hidden' : ''
-            }`}
+            className={`hidden md:block shrink-0 ${showRoom ? 'md:hidden' : ''}`}
           >
-            {NAV_ITEMS.map(({id, label}) => {
-              const isActive = activeTab === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => handleSelectNav(id)}
-                  className={`py-1.5 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'border-[#1D4ED8] text-[#1D4ED8] font-semibold'
-                      : 'border-transparent text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
+            <div
+              role="tablist"
+              aria-label="主导航"
+              className="inline-flex items-center gap-1 p-1 rounded-2xl bg-fp-surface-low border-2 border-fp-outline-variant"
+            >
+              {NAV_ITEMS.map(({id, label}) => {
+                const isActive = currentTab === id;
+                return (
+                  <button
+                    key={id}
+                    role="tab"
+                    aria-selected={isActive}
+                    type="button"
+                    onClick={() => handleSelectNav(id)}
+                    className={`shrink-0 px-4 py-1.5 rounded-[12px] font-display text-sm font-extrabold transition-colors duration-100 ease-out whitespace-nowrap cursor-pointer border-2 ${
+                      isActive
+                        ? 'bg-fp-secondary-container text-fp-on-secondary-container border-fp-secondary'
+                        : 'border-transparent text-fp-ink-variant hover:text-fp-ink'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </nav>
 
-          {/* Zone 3: Single primary action (In-App PWA Install) */}
+          {/* Zone 3: Single Primary Action (In-App PWA Install) */}
           <div className="flex items-center shrink-0">
             <PWAInstallButton compact={false} />
           </div>
@@ -280,8 +289,8 @@ export default function App() {
       {/* Main Content Canvas */}
       <main
         data-view-shell
-        className={`flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 ${
-          showRoom ? 'py-4 sm:py-6 pb-6' : 'py-6 sm:py-8 pb-24 md:pb-12'
+        className={`flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 ${
+          showRoom ? 'py-4 sm:py-6 pb-6' : 'py-5 sm:py-8 pb-24 md:pb-12'
         }`}
       >
         {showRoom ? (
@@ -333,37 +342,46 @@ export default function App() {
       </main>
 
       {/* Quiet Editorial Footer (Desktop) */}
-      <footer className="hidden md:block border-t border-slate-200/80 bg-white/60">
-        <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between gap-4 text-xs text-slate-500">
+      <footer className="hidden md:block border-t-2 border-fp-outline-variant bg-fp-surface-lowest">
+        <div className="max-w-[1200px] mx-auto px-6 py-5 flex items-center justify-between gap-4 text-xs text-fp-ink-variant">
           <span>FluencyPulse · 沉浸式英语口语对话学习 PWA</span>
-          {aiStatus && (
-            <span>
-              当前对话引擎：{aiStatus.providerLabel}（{aiStatus.model}）
-            </span>
-          )}
+          <span>
+            {aiStatus
+              ? `自适应 CEFR 语音教练 · ${aiStatus.providerLabel}（${aiStatus.model}）`
+              : '自适应 CEFR 语音教练'}
+          </span>
         </div>
       </footer>
 
-      {/* Mobile Fixed Bottom Tab Bar (Hidden during active voice call so call dock owns thumb zone) */}
+      {/* Mobile Fixed Bottom PWA Tab Bar */}
       {!showRoom && (
         <nav
           aria-label="移动端底部导航"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-fp-surface-lowest border-t-2 border-fp-outline-variant pb-safe"
         >
-          <div className="grid grid-cols-4 items-center h-16">
-            {NAV_ITEMS.map(({id, label, Icon}) => {
-              const isActive = activeTab === id;
+          <div role="tablist" aria-label="移动端底部导航" className="grid grid-cols-4 py-1.5 px-2">
+            {NAV_ITEMS.map(({id, label, symbol}) => {
+              const isActive = currentTab === id;
               return (
                 <button
                   key={id}
+                  role="tab"
+                  aria-selected={isActive}
                   type="button"
                   onClick={() => handleSelectNav(id)}
-                  className={`min-h-[48px] flex flex-col items-center justify-center gap-1 transition-colors ${
-                    isActive ? 'text-[#1D4ED8]' : 'text-slate-500'
+                  className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-1 transition-colors cursor-pointer ${
+                    isActive ? 'text-fp-secondary' : 'text-fp-ink-variant'
                   }`}
                 >
-                  <Icon className="w-5 h-5" />
-                  <span className="text-[11px] font-medium tracking-tight whitespace-nowrap">
+                  <span
+                    className={`material-symbols-outlined text-[22px] ${
+                      isActive ? 'material-symbols-filled' : ''
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {symbol}
+                  </span>
+                  <span className="font-display text-[11px] font-bold tracking-tight whitespace-nowrap">
                     {label}
                   </span>
                 </button>

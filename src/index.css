@@ -1,19 +1,61 @@
 @import "tailwindcss";
 
+@theme {
+  --color-fp-primary: #2D6B00;
+  --color-fp-on-primary: #FFFFFF;
+  --color-fp-primary-container: #3B8700;
+  --color-fp-on-primary-container: #FFFFFF;
+
+  --color-fp-secondary: #0B74B8;
+  --color-fp-on-secondary: #FFFFFF;
+  --color-fp-secondary-container: #DDF4FF;
+  --color-fp-on-secondary-container: #003E66;
+
+  --color-fp-tertiary: #B25000;
+  --color-fp-on-tertiary: #FFFFFF;
+  --color-fp-tertiary-container: #FFF3D6;
+  --color-fp-on-tertiary-container: #5C2800;
+
+  --color-fp-error: #BA1A1A;
+  --color-fp-on-error: #FFFFFF;
+  --color-fp-error-container: #FFDAD6;
+  --color-fp-on-error-container: #93000A;
+
+  --color-fp-bg: #F8FAF7;
+  --color-fp-surface: #F8FAF7;
+  --color-fp-surface-dim: #E5E8E2;
+  --color-fp-surface-lowest: #FFFFFF;
+  --color-fp-surface-low: #F3F6F0;
+  --color-fp-surface-container: #ECF0E8;
+  --color-fp-surface-high: #E4E8DF;
+  --color-fp-surface-highest: #DCE1D7;
+
+  --color-fp-ink: #181D14;
+  --color-fp-ink-variant: #414939;
+  --color-fp-outline: #697261;
+  --color-fp-outline-variant: #D7DDD2;
+
+  --color-fp-inverse-surface: #232A1F;
+  --color-fp-inverse-ink: #F3F8EE;
+  --color-fp-inverse-primary: #89DB57;
+}
+
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'DM Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-display: 'Nunito', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'Commissioner', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, monospace;
   }
 
   html {
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
+    background-color: #F8FAF7;
+    color: #181D14;
   }
 
-  h1, h2, h3, h4, .font-display {
+  h1, h2, h3, h4, .font-display, .font-label {
     font-family: var(--font-display);
   }
 
@@ -21,6 +63,23 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
 }
 
 .pb-safe {

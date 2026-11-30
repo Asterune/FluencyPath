@@ -6,13 +6,12 @@ import {
   Loader2,
   Mic,
   MicOff,
-  Phone,
   PhoneOff,
   RotateCcw,
   Send,
   Volume2,
 } from 'lucide-react';
-import {CATEGORY_META, CEFR_LEVELS, HERO_IMAGE} from '../data/scenarios';
+import {CATEGORY_META, CEFR_LEVELS, COACH_MASCOT_IMAGE} from '../data/scenarios';
 import {useVoiceCall} from '../hooks/useVoiceCall';
 import type {
   CEFRLevel,
@@ -37,6 +36,33 @@ interface PlacementAssessmentProps {
 }
 
 const TOTAL_TURNS = 4;
+
+const ASSESSMENT_STEPS = [
+  {
+    num: 1,
+    title: '轻松破冰寒暄',
+    desc: '聊聊日常与兴趣，快速进入英文对话状态。',
+    accent: 'secondary' as const,
+  },
+  {
+    num: 2,
+    title: '日常情境应变',
+    desc: '模拟点单、问路或改期，测试实用表达能力。',
+    accent: 'secondary' as const,
+  },
+  {
+    num: 3,
+    title: '观点表达与追问',
+    desc: 'AI 动态调整追问深度，精准探测能力上限。',
+    accent: 'secondary' as const,
+  },
+  {
+    num: 4,
+    title: '生成 CEFR 段位报告',
+    desc: '解锁 A1–C1 定级徽章与首周专属练习路径。',
+    accent: 'tertiary' as const,
+  },
+];
 
 export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
   profile,
@@ -246,59 +272,91 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
 
   if (stage === 'intro') {
     return (
-      <div className="max-w-4xl mx-auto">
-        <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-10">
-          <p className="text-xs font-medium text-[#1D4ED8] tracking-wide">
-            CEFR 语音通话定级 · 约 3 分钟
-          </p>
-          <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight headline-balance">
-            接通 AI 考官 Claire 的 4 轮语音通话，精准定位你的口语等级
-          </h1>
-          <p className="mt-3 text-base text-slate-600 leading-relaxed max-w-2xl">
-            像真实英语通话一样自然对话。Claire 会提出 4 个由浅入深的问题，全程自动语音互动并实时自适应难度，通话结束立即出具 CEFR 级别（A1–C1）与四维诊断。
-          </p>
+      <div className="max-w-4xl mx-auto flex flex-col gap-5 sm:gap-6">
+        {/* AI Coach Mascot Hero */}
+        <section className="rounded-3xl bg-fp-inverse-surface text-fp-inverse-ink border-2 border-fp-inverse-surface border-b-4 p-5 sm:p-8 flex items-center gap-4 sm:gap-6">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border-2 border-fp-inverse-primary shrink-0 bg-fp-inverse-surface">
+            <img
+              src={COACH_MASCOT_IMAGE}
+              alt="AI 口语定级考官卡通形象"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="font-display text-xs sm:text-sm font-extrabold text-fp-inverse-primary">
+              AI 定级考官 · Alex
+            </span>
+            <h1 className="font-display text-[24px] leading-[32px] sm:text-[34px] sm:leading-[42px] font-extrabold text-fp-inverse-ink headline-balance">
+              3 分钟测出你的 CEFR 段位
+            </h1>
+          </div>
+        </section>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6 border-t border-slate-100 pt-8">
-            <div>
-              <p className="font-mono-num text-sm font-semibold text-slate-900">
-                01. 免提连续语音互动
-              </p>
-              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                考官说完自动开启收音，说完停顿片刻即可自动进入下一轮。
-              </p>
-            </div>
-            <div>
-              <p className="font-mono-num text-sm font-semibold text-slate-900">
-                02. 动态难度探测
-              </p>
-              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                根据你每轮回答的流利度与句式复杂度，实时校准题目深度。
-              </p>
-            </div>
-            <div>
-              <p className="font-mono-num text-sm font-semibold text-slate-900">
-                03. 定制每日路线
-              </p>
-              <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                定级完成后自动匹配难度场景，并写入首批个性化复习词汇。
-              </p>
-            </div>
+        {/* Primary Launch Card */}
+        <section className="rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-5 sm:p-8 flex flex-col gap-4 sm:gap-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-fp-secondary-container text-fp-on-secondary-container font-display text-xs font-extrabold tabular-nums">
+              4 轮真实语音
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-fp-tertiary-container text-fp-on-tertiary-container font-display text-xs font-extrabold">
+              {sttSupported ? '麦克风已就绪' : '支持键盘快速作答'}
+            </span>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <p className="text-sm sm:text-base text-fp-ink-variant leading-relaxed">
+            从轻松破冰到情境问答，AI 会实时评估你的流利度、词汇、语法与地道表达，精准匹配起始难度。
+          </p>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
             <button
               type="button"
               onClick={() => void beginAssessment()}
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500 transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-2xl bg-fp-primary-container text-fp-on-primary-container border-2 border-fp-primary border-b-4 hover:bg-fp-primary active:border-b-2 active:translate-y-[2px] transition-all duration-100 ease-out font-display text-sm font-extrabold whitespace-nowrap cursor-pointer"
             >
-              <Phone className="w-4 h-4" />
-              <span>拨通首次定级通话</span>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                call
+              </span>
+              <span>开始语音定级通话</span>
             </button>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-fp-ink-variant text-center sm:text-left">
               不便开麦时也可在通话中切换键盘输入
             </span>
           </div>
-        </div>
+        </section>
+
+        {/* 4 Steps Flow */}
+        <section className="flex flex-col gap-3">
+          <h2 className="font-display text-base sm:text-lg font-extrabold text-fp-ink">
+            定级通话流程
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+            {ASSESSMENT_STEPS.map((step) => (
+              <div
+                key={step.num}
+                className="rounded-2xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-4 sm:p-5 flex items-start gap-3.5"
+              >
+                <span
+                  className={`w-8 h-8 rounded-xl font-display text-xs font-extrabold inline-flex items-center justify-center shrink-0 tabular-nums ${
+                    step.accent === 'tertiary'
+                      ? 'bg-fp-tertiary-container text-fp-on-tertiary-container'
+                      : 'bg-fp-secondary-container text-fp-on-secondary-container'
+                  }`}
+                >
+                  {step.num}
+                </span>
+                <div className="flex flex-col gap-0.5">
+                  <h3 className="font-display text-sm sm:text-base font-extrabold text-fp-ink">
+                    {step.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-fp-ink-variant leading-relaxed">
+                    {step.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     );
   }
@@ -308,35 +366,40 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
     const recCat = CATEGORY_META[latestResult.recommendedCategory];
 
     return (
-      <div className="max-w-5xl mx-auto space-y-6">
-        <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-100">
+      <div className="max-w-5xl mx-auto flex flex-col gap-6">
+        <div className="rounded-3xl bg-fp-surface-lowest border-2 border-fp-outline-variant border-b-4 p-5 sm:p-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b-2 border-fp-surface-container">
             <div>
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>语音定级已完成</span>
-                <span aria-hidden="true">·</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-fp-ink-variant">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-fp-secondary-container text-fp-on-secondary-container font-display font-extrabold">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>语音定级已完成</span>
+                </span>
                 <span className="font-mono-num">
                   {new Date(latestResult.assessedAt).toLocaleDateString('zh-CN')}
                 </span>
               </div>
               <div className="mt-3 flex items-baseline gap-4">
-                <span className="font-mono-num text-4xl sm:text-5xl font-bold text-[#1D4ED8]">
+                <span className="font-display text-4xl sm:text-5xl font-black text-fp-primary tabular-nums">
                   {latestResult.level}
                 </span>
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900">{levelInfo.labelZh}</h2>
-                  <p className="text-sm text-slate-600">{levelInfo.subtitleZh}</p>
+                  <h2 className="font-display text-xl font-extrabold text-fp-ink">
+                    {levelInfo.labelZh}
+                  </h2>
+                  <p className="text-sm text-fp-ink-variant">{levelInfo.subtitleZh}</p>
                 </div>
               </div>
             </div>
 
             <div className="flex items-baseline gap-2 md:text-right">
-              <span className="text-xs text-slate-500">综合基准分</span>
-              <span className="font-mono-num text-3xl font-bold text-slate-900">
+              <span className="text-xs font-display font-bold text-fp-ink-variant">
+                综合基准分
+              </span>
+              <span className="font-mono-num text-3xl font-bold text-fp-ink">
                 {latestResult.overallScore}
               </span>
-              <span className="text-xs text-slate-400 font-mono-num">/ 100</span>
+              <span className="text-xs text-fp-outline font-mono-num">/ 100</span>
             </div>
           </div>
 
@@ -353,14 +416,12 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
               return (
                 <div key={key} className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-600">{label}</span>
-                    <span className="font-mono-num font-semibold text-slate-900">
-                      {score}
-                    </span>
+                    <span className="text-fp-ink-variant font-medium">{label}</span>
+                    <span className="font-mono-num font-bold text-fp-ink">{score}</span>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-fp-surface-container overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#1D4ED8] transition-all duration-300"
+                      className="h-full rounded-full bg-fp-secondary transition-all duration-300"
                       style={{width: `${score}%`}}
                     />
                   </div>
@@ -369,18 +430,22 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
             })}
           </div>
 
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6 pt-6 border-t border-slate-100">
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6 pt-6 border-t-2 border-fp-surface-container">
             <div className="lg:col-span-2 space-y-4">
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">考官综合诊断</h3>
-                <p className="mt-1.5 text-sm text-slate-700 leading-relaxed">
+                <h3 className="font-display text-sm font-extrabold text-fp-ink">
+                  考官综合诊断
+                </h3>
+                <p className="mt-1.5 text-sm text-fp-ink-variant leading-relaxed">
                   {latestResult.diagnosisZh}
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div>
-                  <h4 className="text-xs font-semibold text-emerald-700">当前优势</h4>
-                  <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
+                <div className="rounded-2xl bg-fp-surface-low border-2 border-fp-outline-variant p-4">
+                  <h4 className="font-display text-xs font-extrabold text-fp-primary">
+                    当前优势
+                  </h4>
+                  <ul className="mt-2 space-y-1.5 text-sm text-fp-ink">
                     {latestResult.strengthsZh.map((item, i) => (
                       <li key={i} className="leading-snug">
                         · {item}
@@ -388,9 +453,11 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
                     ))}
                   </ul>
                 </div>
-                <div>
-                  <h4 className="text-xs font-semibold text-amber-700">优先提升点</h4>
-                  <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
+                <div className="rounded-2xl bg-fp-tertiary-container/50 border-2 border-fp-tertiary-container p-4">
+                  <h4 className="font-display text-xs font-extrabold text-fp-tertiary">
+                    优先提升点
+                  </h4>
+                  <ul className="mt-2 space-y-1.5 text-sm text-fp-ink">
                     {latestResult.focusAreasZh.map((item, i) => (
                       <li key={i} className="leading-snug">
                         · {item}
@@ -401,13 +468,15 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl bg-[#F7F9FC] p-5">
+            <div className="flex flex-col justify-between rounded-2xl bg-fp-surface-low border-2 border-fp-outline-variant p-5">
               <div>
-                <p className="text-xs text-slate-500">推荐起步主题</p>
-                <p className="mt-1 text-base font-semibold text-slate-900">
+                <p className="font-display text-xs font-extrabold text-fp-secondary">
+                  推荐起步主题
+                </p>
+                <p className="mt-1 font-display text-base font-extrabold text-fp-ink">
                   {recCat.label} · {latestResult.level} 难度
                 </p>
-                <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                <p className="mt-1.5 text-xs text-fp-ink-variant leading-relaxed">
                   {recCat.summary}
                 </p>
               </div>
@@ -416,7 +485,7 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
                 <button
                   type="button"
                   onClick={() => onStartPractice(latestResult.recommendedCategory)}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF] transition-colors"
+                  className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl bg-fp-primary-container text-fp-on-primary-container border-2 border-fp-primary border-b-4 hover:bg-fp-primary active:border-b-2 active:translate-y-[2px] px-4 py-2.5 font-display text-sm font-extrabold transition-all duration-100 cursor-pointer"
                 >
                   <span>进入 {latestResult.level} 语音场景练习</span>
                   <ArrowRight className="w-4 h-4" />
@@ -424,7 +493,7 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
                 <button
                   type="button"
                   onClick={() => void beginAssessment()}
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+                  className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-2xl bg-fp-surface-lowest text-fp-secondary border-2 border-fp-outline-variant border-b-4 hover:bg-fp-secondary-container active:border-b-2 active:translate-y-[2px] px-4 py-2 font-display text-sm font-extrabold transition-all duration-100 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>重新语音定级</span>
@@ -439,21 +508,21 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
 
   const lastAssistantMsg = [...messages].reverse().find((m) => m.role === 'assistant');
   const waveColor = isListening
-    ? 'bg-emerald-400'
+    ? 'bg-fp-inverse-primary'
     : isSpeaking
-      ? 'bg-blue-400'
-      : 'bg-slate-600';
+      ? 'bg-[#7CC8FF]'
+      : 'bg-fp-outline/60';
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="rounded-3xl bg-[#0F172A] text-white border border-slate-800 overflow-hidden flex flex-col min-h-[580px] justify-between">
-        <div className="px-5 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-4">
+      <div className="rounded-3xl bg-fp-inverse-surface text-fp-inverse-ink border-2 border-fp-inverse-surface border-b-4 overflow-hidden flex flex-col min-h-[580px] justify-between">
+        <div className="px-5 sm:px-6 py-4 border-b border-white/10 flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs text-emerald-400 font-mono-num">
+            <p className="text-xs text-fp-inverse-primary font-mono-num font-bold">
               定级通话进行中 · 第 {Math.min(userTurns + 1, TOTAL_TURNS)} / {TOTAL_TURNS} 轮
             </p>
-            <h2 className="mt-0.5 text-base font-semibold text-white">
-              Coach Claire · CEFR 口语定级考官
+            <h2 className="mt-0.5 font-display text-base font-extrabold text-fp-inverse-ink">
+              AI 定级考官 · Alex
             </h2>
           </div>
           <button
@@ -462,33 +531,33 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
               cleanup();
               setStage(profile.hasCompletedPlacement ? 'result' : 'intro');
             }}
-            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-red-600/20 border border-red-500/40 text-xs font-medium text-red-200 hover:bg-red-600/30 inline-flex items-center gap-1.5"
+            className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-fp-error/25 border-2 border-fp-error/60 text-xs font-display font-bold text-[#FFDAD6] hover:bg-fp-error/40 inline-flex items-center gap-1.5 cursor-pointer"
           >
             <PhoneOff className="w-3.5 h-3.5" />
             <span>挂断</span>
           </button>
         </div>
 
-        <div className="h-1 bg-slate-800">
+        <div className="h-1.5 bg-white/10">
           <div
-            className="h-full bg-emerald-500 transition-all duration-300"
+            className="h-full bg-fp-inverse-primary transition-all duration-300"
             style={{width: `${(Math.min(userTurns, TOTAL_TURNS) / TOTAL_TURNS) * 100}%`}}
           />
         </div>
 
-        <div className="flex-1 px-6 py-8 flex flex-col items-center justify-center text-center space-y-6">
+        <div className="flex-1 px-5 sm:px-6 py-8 flex flex-col items-center justify-center text-center space-y-6">
           <div
             className={`w-24 h-24 rounded-full overflow-hidden border-2 transition-colors ${
               isSpeaking
-                ? 'border-blue-400'
+                ? 'border-[#7CC8FF]'
                 : isListening
-                  ? 'border-emerald-400'
-                  : 'border-slate-700'
+                  ? 'border-fp-inverse-primary'
+                  : 'border-white/25'
             }`}
           >
             <img
-              src={HERO_IMAGE}
-              alt="Coach Claire"
+              src={COACH_MASCOT_IMAGE}
+              alt="AI 定级考官 Alex"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
@@ -510,15 +579,15 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
             ))}
           </div>
 
-          <div className="text-xs sm:text-sm text-slate-300 flex items-center gap-2">
-            {isLoading && <Loader2 className="w-4 h-4 animate-spin text-blue-400" />}
+          <div className="text-xs sm:text-sm text-fp-inverse-ink/90 flex items-center gap-2 font-medium">
+            {isLoading && <Loader2 className="w-4 h-4 animate-spin text-fp-inverse-primary" />}
             <span>
               {isLoading
                 ? userTurns >= TOTAL_TURNS
                   ? '正在分析 4 轮通话表现并生成 CEFR 评级报告…'
-                  : 'Claire 正在思考下一个问题…'
+                  : 'Alex 正在思考下一个问题…'
                 : isSpeaking
-                  ? 'Claire 正在提问…'
+                  ? 'Alex 正在提问…'
                   : isListening
                     ? '正在聆听你的英文回答…'
                     : '点击下方麦克风开始回答'}
@@ -527,12 +596,12 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
 
           <div className="w-full max-w-xl space-y-3">
             {interimTranscript && (
-              <div className="rounded-2xl bg-emerald-950/60 border border-emerald-500/30 px-4 py-3 text-left flex items-center justify-between gap-3">
+              <div className="rounded-2xl bg-fp-primary/30 border-2 border-fp-inverse-primary/50 px-4 py-3 text-left flex items-center justify-between gap-3">
                 <p className="text-sm text-white">{interimTranscript}</p>
                 <button
                   type="button"
                   onClick={() => stopListening(true)}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-600 text-xs font-semibold text-white shrink-0"
+                  className="px-3.5 py-1.5 rounded-xl bg-fp-primary-container border-2 border-fp-primary text-xs font-display font-extrabold text-white shrink-0 cursor-pointer"
                 >
                   说完发送
                 </button>
@@ -540,23 +609,23 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
             )}
 
             {lastAssistantMsg && (
-              <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 text-left space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-slate-400">
-                  <span>Claire 的提问</span>
+              <div className="rounded-2xl bg-white/8 border-2 border-white/12 p-4 text-left space-y-2">
+                <div className="flex items-center justify-between text-[11px] text-fp-outline-variant">
+                  <span>Alex 的提问</span>
                   <button
                     type="button"
                     onClick={() => speak(lastAssistantMsg.content)}
-                    className="inline-flex items-center gap-1 text-blue-300 hover:text-blue-200"
+                    className="inline-flex items-center gap-1 text-fp-inverse-primary hover:underline cursor-pointer"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                     <span>重听</span>
                   </button>
                 </div>
-                <p className="text-sm sm:text-base text-slate-100 leading-relaxed">
+                <p className="text-sm sm:text-base text-fp-inverse-ink leading-relaxed">
                   {lastAssistantMsg.content}
                 </p>
                 {lastAssistantMsg.translationZh && (
-                  <p className="text-xs text-slate-400 pt-1.5 border-t border-slate-800">
+                  <p className="text-xs text-fp-outline-variant pt-1.5 border-t border-white/10">
                     {lastAssistantMsg.translationZh}
                   </p>
                 )}
@@ -573,7 +642,7 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => void sendReply(hint)}
-                      className="text-xs px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 hover:border-blue-400 transition-colors text-left"
+                      className="text-xs px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-fp-inverse-ink hover:border-fp-inverse-primary transition-colors text-left cursor-pointer"
                     >
                       {hint}
                     </button>
@@ -582,7 +651,7 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
               )}
 
             {(error || sttError) && (
-              <div className="rounded-xl bg-amber-950/60 border border-amber-500/40 px-4 py-2.5 text-xs text-amber-200 text-left">
+              <div className="rounded-xl bg-[#7A3600]/60 border border-[#FFB870]/50 px-4 py-2.5 text-xs text-[#FFF3D6] text-left">
                 {error || sttError}
               </div>
             )}
@@ -601,12 +670,12 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
                   onChange={(e) => setInputText(e.target.value)}
                   disabled={isLoading}
                   placeholder="输入你的英文回答..."
-                  className="flex-1 min-h-[44px] rounded-xl bg-slate-900 border border-slate-700 px-4 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-blue-400"
+                  className="flex-1 min-h-[44px] rounded-2xl bg-black/30 border-2 border-white/20 px-4 py-2 text-sm text-white placeholder:text-white/45 focus:outline-none focus:border-fp-inverse-primary"
                 />
                 <button
                   type="submit"
                   disabled={isLoading || !inputText.trim()}
-                  className="min-h-[44px] px-4 rounded-xl bg-[#1D4ED8] text-white text-sm font-medium inline-flex items-center gap-1.5 hover:bg-blue-600 disabled:opacity-40 shrink-0"
+                  className="min-h-[44px] px-4 rounded-2xl bg-fp-primary-container border-2 border-fp-primary text-white font-display text-sm font-extrabold inline-flex items-center gap-1.5 hover:bg-fp-primary disabled:opacity-40 shrink-0 cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                   <span>发送</span>
@@ -616,35 +685,35 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
           </div>
         </div>
 
-        <div className="px-5 py-5 border-t border-slate-800 bg-slate-950/60 flex items-center justify-center gap-6">
+        <div className="px-5 py-5 border-t border-white/10 bg-black/25 flex items-center justify-center gap-6">
           <button
             type="button"
             onClick={() => lastAssistantMsg && speak(lastAssistantMsg.content)}
             disabled={!lastAssistantMsg}
-            className="flex flex-col items-center gap-1.5 text-slate-300 hover:text-white disabled:opacity-40"
+            className="flex flex-col items-center gap-1.5 text-fp-inverse-ink/80 hover:text-white disabled:opacity-40 cursor-pointer"
           >
-            <span className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center">
+            <span className="w-12 h-12 rounded-full bg-white/12 flex items-center justify-center">
               <Volume2 className="w-5 h-5" />
             </span>
-            <span className="text-[11px]">重听题目</span>
+            <span className="text-[11px] font-display font-bold">重听题目</span>
           </button>
 
           <button
             type="button"
             onClick={handleMicPress}
             disabled={isLoading}
-            className="flex flex-col items-center gap-1.5 text-white disabled:opacity-40"
+            className="flex flex-col items-center gap-1.5 text-white disabled:opacity-40 cursor-pointer"
           >
             <span
-              className={`w-16 h-16 rounded-full flex items-center justify-center transition-all ${
+              className={`w-16 h-16 rounded-full flex items-center justify-center border-2 border-b-4 transition-all active:border-b-2 active:translate-y-[2px] ${
                 isListening
-                  ? 'bg-emerald-500 shadow-[0_0_24px_rgba(16,185,129,0.45)]'
-                  : 'bg-[#1D4ED8] hover:bg-blue-600'
+                  ? 'bg-fp-primary-container border-fp-primary shadow-[0_0_24px_rgba(137,219,87,0.45)]'
+                  : 'bg-fp-secondary border-[#004B7A] hover:bg-[#0964A0]'
               }`}
             >
               {isListening ? <Mic className="w-7 h-7" /> : <MicOff className="w-7 h-7" />}
             </span>
-            <span className="text-[11px] font-medium">
+            <span className="text-[11px] font-display font-extrabold">
               {isListening ? '聆听中' : '点击开口回答'}
             </span>
           </button>
@@ -652,14 +721,16 @@ export const PlacementAssessment: React.FC<PlacementAssessmentProps> = ({
           <button
             type="button"
             onClick={() => setShowKeyboard((v) => !v)}
-            className={`flex flex-col items-center gap-1.5 ${
-              showKeyboard ? 'text-blue-300' : 'text-slate-300 hover:text-white'
+            className={`flex flex-col items-center gap-1.5 cursor-pointer ${
+              showKeyboard
+                ? 'text-fp-inverse-primary'
+                : 'text-fp-inverse-ink/80 hover:text-white'
             }`}
           >
-            <span className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center">
+            <span className="w-12 h-12 rounded-full bg-white/12 flex items-center justify-center">
               <Keyboard className="w-5 h-5" />
             </span>
-            <span className="text-[11px]">键盘输入</span>
+            <span className="text-[11px] font-display font-bold">键盘输入</span>
           </button>
         </div>
       </div>
